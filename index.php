@@ -54,6 +54,9 @@ elseif ($path === '/blog') {
 elseif (preg_match('#^/blog/(.+)$#', $path, $m)) {
     (new BlogController($lang))->show($m[1]);
 }
+elseif ($path === '/projects') {
+    (new PortfolioController($lang))->projects();
+}
 elseif ($path === '/cv') {
     (new PortfolioController($lang))->cv();
 }

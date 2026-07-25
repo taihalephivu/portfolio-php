@@ -7,12 +7,23 @@ class PortfolioController extends BaseController
     public function index(): void
     {
         $profile  = DataStore::getProfile();
-        $projects = DataStore::getProjects();
+        $projects = DataStore::getPinnedProjects();
         $posts    = DataStore::getPosts();
         $data = compact('profile', 'projects', 'posts');
 
         $this->render('layout/header', $data);
         $this->render('pages/home',    $data);
+        $this->render('layout/footer', $data);
+    }
+
+    public function projects(): void
+    {
+        $profile  = DataStore::getProfile();
+        $projects = DataStore::getProjects();
+        $data = compact('profile', 'projects');
+
+        $this->render('layout/header', $data);
+        $this->render('pages/projects', $data);
         $this->render('layout/footer', $data);
     }
 

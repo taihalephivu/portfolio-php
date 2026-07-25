@@ -161,13 +161,14 @@ $experiences = $profile['experiences'][$l] ?? [];
     </div>
 </section>
 
-<!-- ═══════════════ PROJECTS ═══════════════ -->
+<!-- ═══════════════ PROJECTS (PINNED) ═══════════════ -->
 <section id="projects">
     <div class="container">
-        <div class="projects-header reveal">
+        <div class="projects-header reveal" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:40px;">
             <div>
                 <h2 class="section-title"><?php echo $t['projects_title']; ?></h2>
             </div>
+            <a href="<?php echo $base; ?>/projects" class="btn btn-outline"><?php echo $t['view_all']; ?></a>
         </div>
         <div class="projects-grid" id="projects-grid">
             <?php foreach ($projects as $proj): ?>
@@ -198,6 +199,11 @@ $experiences = $profile['experiences'][$l] ?? [];
             </div>
             <?php endforeach; ?>
         </div>
+        <?php if (empty($projects)): ?>
+        <p style="text-align:center; color: var(--text-muted); padding: 40px 0;">
+            <?php echo $l === 'vi' ? 'Chưa có dự án nào được ghim.' : 'No pinned projects yet.'; ?>
+        </p>
+        <?php endif; ?>
         <p id="no-results" class="no-results" style="display:none">
             <?php echo $l === 'vi' ? 'Không tìm thấy dự án phù hợp.' : 'No matching projects found.'; ?>
         </p>

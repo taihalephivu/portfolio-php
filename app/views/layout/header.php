@@ -26,7 +26,7 @@
             <!-- Nav Links -->
             <ul class="nav-links" id="nav-links">
                 <li><a href="<?php echo $base; ?>/#hero"       id="nav-home"><?php echo $t['nav_home']; ?></a></li>
-                <li><a href="<?php echo $base; ?>/#projects"   id="nav-projects"><?php echo $t['nav_projects']; ?></a></li>
+                <li><a href="<?php echo $base; ?>/projects"    id="nav-projects"><?php echo $t['nav_projects']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/blog"        id="nav-blog"><?php echo $t['nav_blog']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/#about"      id="nav-about"><?php echo $t['nav_about']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/cv"          id="nav-cv"><?php echo $t['nav_cv']; ?></a></li>

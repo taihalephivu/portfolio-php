@@ -50,9 +50,22 @@ class DataStore
         return self::read('projects');
     }
 
+    public static function getPinnedProjects(): array
+    {
+        return array_values(array_filter(self::getProjects(), fn($p) => $p['pinned'] ?? false));
+    }
+
     public static function saveProjects(array $projects): bool
     {
         return self::write('projects', $projects);
+    }
+
+    public static function getProjectById(int $id): ?array
+    {
+        foreach (self::getProjects() as $p) {
+            if (($p['id'] ?? 0) === $id) return $p;
+        }
+        return null;
     }
 
     public static function getProjectBySlug(string $slug): ?array
@@ -61,6 +74,30 @@ class DataStore
             if (($p['slug'] ?? '') === $slug) return $p;
         }
         return null;
+    }
+
+    public static function saveProject(array $project): bool
+    {
+        $projects = self::read('projects');
+        $found = false;
+        foreach ($projects as &$p) {
+            if ($p['id'] === $project['id']) { $p = $project; $found = true; break; }
+        }
+        if (!$found) $projects[] = $project;
+        return self::write('projects', array_values($projects));
+    }
+
+    public static function deleteProject(int $id): bool
+    {
+        $projects = array_values(array_filter(self::read('projects'), fn($p) => $p['id'] !== $id));
+        return self::write('projects', $projects);
+    }
+
+    public static function nextProjectId(): int
+    {
+        $projects = self::read('projects');
+        if (empty($projects)) return 1;
+        return max(array_column($projects, 'id')) + 1;
     }
 
     // ── Posts ─────────────────────────────────────────────────────────────────

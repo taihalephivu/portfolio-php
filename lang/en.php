@@ -15,6 +15,7 @@ return [
     'skills_title'    => 'My Skills',
     'exp_title'       => 'Education & Experience',
     'projects_title'  => 'Featured Projects',
+    'projects_all_title' => 'All Projects',
     'blog_title'      => 'Latest Articles',
     'contact_title'   => 'Contact',
     'contact_desc'    => 'Have an idea for collaboration? I\'m always ready to listen!',

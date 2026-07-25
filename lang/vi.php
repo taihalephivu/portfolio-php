@@ -15,6 +15,7 @@ return [
     'skills_title'    => 'Kỹ Năng',
     'exp_title'       => 'Học Tập & Làm Việc',
     'projects_title'  => 'Dự Án Nổi Bật',
+    'projects_all_title' => 'Tất Cả Dự Án',
     'blog_title'      => 'Bài Viết Mới Nhất',
     'contact_title'   => 'Liên Hệ',
     'contact_desc'    => 'Bạn có ý tưởng hợp tác? Tôi luôn sẵn sàng lắng nghe!',

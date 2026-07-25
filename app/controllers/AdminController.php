@@ -43,6 +43,9 @@ class AdminController extends BaseController
             $path === '/profile'                => $this->profileForm(),
             $path === '/chat'                   => $this->chat(),
             $path === '/projects'               => $this->projectsList(),
+            $path === '/projects/new'           => $this->projectForm(null),
+            (bool)preg_match('#^/projects/(\d+)/edit$#', $path, $m) => $this->projectForm((int)$m[1]),
+            (bool)preg_match('#^/projects/(\d+)/delete$#', $path, $m) => $this->deleteProject((int)$m[1]),
             default                             => $this->dashboard(),
         };
     }
@@ -153,5 +156,53 @@ class AdminController extends BaseController
     {
         $projects = DataStore::getProjects();
         $this->render('admin/layout', ['content' => 'admin/projects-list', 'projects' => $projects]);
+    }
+
+    private function projectForm(?int $id): void
+    {
+        $project = $id ? DataStore::getProjectById($id) : null;
+        $success = $error = '';
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $title_vi     = trim($_POST['title_vi']     ?? '');
+            $title_en     = trim($_POST['title_en']     ?? '');
+            $category_vi  = trim($_POST['category_vi']  ?? '');
+            $category_en  = trim($_POST['category_en']  ?? '');
+            $desc_vi      = trim($_POST['desc_vi']      ?? '');
+            $desc_en      = trim($_POST['desc_en']      ?? '');
+            $slug         = trim($_POST['slug']         ?? '');
+            $tags_raw     = trim($_POST['tags']         ?? '');
+            $image        = trim($_POST['image']        ?? '');
+            $demo         = trim($_POST['demo']         ?? '');
+            $repo         = trim($_POST['repo']         ?? '');
+            $pinned       = isset($_POST['pinned']);
+
+            if ($title_vi && $slug) {
+                $tags = array_filter(array_map('trim', explode(',', $tags_raw)));
+                $newProject = [
+                    'id'       => $id ?? DataStore::nextProjectId(),
+                    'slug'     => $slug,
+                    'title'    => ['vi' => $title_vi, 'en' => $title_en],
+                    'category' => ['vi' => $category_vi, 'en' => $category_en],
+                    'desc'     => ['vi' => $desc_vi, 'en' => $desc_en],
+                    'tags'     => array_values($tags),
+                    'image'    => $image,
+                    'demo'     => $demo,
+                    'repo'     => $repo,
+                    'pinned'   => $pinned,
+                ];
+                DataStore::saveProject($newProject);
+                $project = $newProject;
+                $success = $this->lang === 'vi' ? 'Đã lưu dự án thành công!' : 'Project saved successfully!';
+            } else {
+                $error = $this->lang === 'vi' ? 'Vui lòng điền tiêu đề và slug.' : 'Please fill in title and slug.';
+            }
+        }
+        $this->render('admin/layout', ['content' => 'admin/project-form', 'project' => $project, 'success' => $success, 'error' => $error]);
+    }
+
+    private function deleteProject(int $id): void
+    {
+        DataStore::deleteProject($id);
+        $this->redirect('admin/projects');
     }
 }
