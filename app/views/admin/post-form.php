@@ -39,14 +39,16 @@
                 </div>
             </div>
 
-            <div class="form-grid">
+            <div style="display: flex; flex-direction: column; gap: 24px; margin-bottom: 24px;">
                 <div>
-                    <label>Nội dung (VI) – HTML</label>
-                    <textarea name="content_vi" style="min-height: 200px;"><?php echo htmlspecialchars($post['content']['vi'] ?? ''); ?></textarea>
+                    <label>Nội dung (VI) – Markdown</label>
+                    <div id="editor_vi"></div>
+                    <input type="hidden" name="content_vi" id="content_vi">
                 </div>
                 <div>
-                    <label>Content (EN) – HTML</label>
-                    <textarea name="content_en" style="min-height: 200px;"><?php echo htmlspecialchars($post['content']['en'] ?? ''); ?></textarea>
+                    <label>Content (EN) – Markdown</label>
+                    <div id="editor_en"></div>
+                    <input type="hidden" name="content_en" id="content_en">
                 </div>
             </div>
 
@@ -77,3 +79,40 @@
         </form>
     </div>
 </div>
+
+<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
+<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/theme/toastui-editor-dark.min.css">
+<script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
+<style>
+    .toastui-editor-defaultUI { border: 1px solid rgba(255,255,255,0.1) !important; border-radius: 8px; overflow: hidden; font-family: inherit; }
+    .toastui-editor-defaultUI .toastui-editor-toolbar { background-color: rgba(255,255,255,0.05) !important; }
+    .toastui-editor-defaultUI .ProseMirror { color: #E2E8F0 !important; font-family: inherit; }
+    .toastui-editor-md-preview { background-color: #0F172A !important; color: #E2E8F0 !important; }
+</style>
+<script>
+    const valVi = <?php echo json_encode($post['content']['vi'] ?? ''); ?>;
+    const valEn = <?php echo json_encode($post['content']['en'] ?? ''); ?>;
+    
+    const editorVi = new toastui.Editor({
+        el: document.querySelector('#editor_vi'),
+        height: '400px',
+        initialEditType: 'wysiwyg',
+        previewStyle: 'vertical',
+        theme: 'dark',
+        initialValue: valVi
+    });
+    
+    const editorEn = new toastui.Editor({
+        el: document.querySelector('#editor_en'),
+        height: '400px',
+        initialEditType: 'wysiwyg',
+        previewStyle: 'vertical',
+        theme: 'dark',
+        initialValue: valEn
+    });
+
+    document.querySelector('.admin-form').addEventListener('submit', function(e) {
+        document.querySelector('#content_vi').value = editorVi.getMarkdown();
+        document.querySelector('#content_en').value = editorEn.getMarkdown();
+    });
+</script>

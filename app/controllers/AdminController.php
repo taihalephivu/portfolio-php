@@ -140,15 +140,47 @@ class AdminController extends BaseController
     // ─── Chat ─────────────────────────────────────────────────────────────────
     private function chat(): void
     {
-        $messages = DataStore::getChat();
+        $allMessages = DataStore::getChat();
+        
+        $sessions = [];
+        foreach ($allMessages as $m) {
+            $c = $m['client_id'] ?? 'unknown';
+            if (!isset($sessions[$c])) {
+                $sessions[$c] = [
+                    'client_id' => $c,
+                    'name' => $m['name'],
+                    'last_msg' => $m['message'],
+                    'last_time' => $m['time'],
+                    'messages' => []
+                ];
+            } else {
+                if (!($m['is_admin'] ?? false)) {
+                    $sessions[$c]['name'] = $m['name'];
+                }
+                $sessions[$c]['last_msg'] = $m['message'];
+                $sessions[$c]['last_time'] = $m['time'];
+            }
+            $sessions[$c]['messages'][] = $m;
+        }
+
+        uasort($sessions, function($a, $b) {
+            return strcmp($b['last_time'], $a['last_time']);
+        });
+
+        $activeClient = $_GET['client_id'] ?? array_key_first($sessions);
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msg = trim($_POST['message'] ?? '');
-            if ($msg) {
-                DataStore::addChatMessage(['name' => 'Admin', 'message' => $msg, 'is_admin' => true]);
+            $replyTo = trim($_POST['client_id'] ?? '');
+            if ($msg && $replyTo) {
+                DataStore::addChatMessage(['name' => 'Admin', 'message' => $msg, 'is_admin' => true, 'client_id' => $replyTo]);
             }
-            $this->redirect('admin/chat');
+            $this->redirect('admin/chat?client_id=' . urlencode($replyTo));
         }
-        $this->render('admin/layout', ['content' => 'admin/chat', 'messages' => $messages]);
+
+        $activeMessages = $activeClient && isset($sessions[$activeClient]) ? $sessions[$activeClient]['messages'] : [];
+
+        $this->render('admin/layout', ['content' => 'admin/chat', 'sessions' => $sessions, 'activeClient' => $activeClient, 'messages' => $activeMessages]);
     }
 
     // ─── Projects ─────────────────────────────────────────────────────────────

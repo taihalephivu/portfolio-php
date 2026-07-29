@@ -41,10 +41,16 @@
 
         <!-- Content -->
         <div class="card" style="padding: 48px;">
-            <div class="post-content">
-                <?php echo $post['content'][$l] ?? $post['content']['vi'] ?? ''; ?>
+            <div class="post-content" id="blog-content">
+                <!-- Content injected via JS -->
             </div>
         </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script>
+            const contentMd = <?php echo json_encode($post['content'][$l] ?? $post['content']['vi'] ?? ''); ?>;
+            document.getElementById('blog-content').innerHTML = marked.parse(contentMd);
+        </script>
 
         <!-- Back -->
         <div style="margin-top: 40px; text-align: center;">

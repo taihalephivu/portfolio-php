@@ -21,7 +21,12 @@ class ApiController extends BaseController
 
     private function getChatMessages(): void
     {
-        $this->json(DataStore::getChat());
+        $clientId = $_GET['client_id'] ?? '';
+        $allMsgs = DataStore::getChat();
+        $msgs = array_values(array_filter($allMsgs, function($m) use ($clientId) {
+            return ($m['client_id'] ?? '') === $clientId;
+        }));
+        $this->json($msgs);
     }
 
     private function sendChatMessage(): void
@@ -32,10 +37,11 @@ class ApiController extends BaseController
         $body = json_decode(file_get_contents('php://input'), true);
         $name = htmlspecialchars(trim($body['name'] ?? 'Visitor'), ENT_QUOTES);
         $msg  = htmlspecialchars(trim($body['message'] ?? ''), ENT_QUOTES);
+        $clientId = htmlspecialchars(trim($body['client_id'] ?? ''), ENT_QUOTES);
         if (!$msg) {
             $this->json(['error' => 'Message is required'], 400);
         }
-        DataStore::addChatMessage(['name' => $name, 'message' => $msg, 'is_admin' => false]);
+        DataStore::addChatMessage(['name' => $name, 'message' => $msg, 'is_admin' => false, 'client_id' => $clientId]);
         $this->json(['success' => true]);
     }
 

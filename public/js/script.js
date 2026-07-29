@@ -160,6 +160,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Use global base URL detected outside DOMContentLoaded
     const baseUrl = _baseUrl;
 
+    let clientId = localStorage.getItem('chat_client_id');
+    if (!clientId) {
+        clientId = 'client_' + Math.random().toString(36).substring(2, 15);
+        localStorage.setItem('chat_client_id', clientId);
+    }
+
     chatToggle?.addEventListener('click', () => {
         chatBox?.classList.toggle('open');
         if (chatBox?.classList.contains('open')) {
@@ -173,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     chatMsg?.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
 
     function loadChatMessages() {
-        fetch(baseUrl + '/api/chat/messages')
+        fetch(baseUrl + '/api/chat/messages?client_id=' + clientId)
             .then(r => r.json())
             .then(msgs => renderMessages(msgs))
             .catch(() => {});
@@ -182,8 +188,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderMessages(msgs) {
         if (!chatMessages) return;
         chatMessages.innerHTML = '';
-        if (!msgs.length) {
-            chatMessages.innerHTML = '<p style="text-align:center; color: var(--text-3); font-size:0.85rem; padding: 20px;">👋 Hãy gửi tin nhắn!</p>';
+        
+        // Default welcome message
+        const welcomeDiv = document.createElement('div');
+        welcomeDiv.className = 'chat-msg admin';
+        welcomeDiv.innerHTML = `
+            <span class="chat-msg-name">Admin · Tự động</span>
+            <div class="chat-bubble">Tôi có thể giúp gì cho bạn, hãy liên hệ với tôi!!!</div>
+        `;
+        chatMessages.appendChild(welcomeDiv);
+
+        if (!msgs || !msgs.length) {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
             return;
         }
         msgs.forEach(msg => {
@@ -207,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
         fetch(baseUrl + '/api/chat/send', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, message }),
+            body: JSON.stringify({ name, message, client_id: clientId }),
         })
         .then(r => r.json())
         .then(data => {
