@@ -5,32 +5,67 @@
  */
 class DataStore
 {
-    private static string $dataDir = '';
+    private static ?PDO $pdo = null;
 
     public static function init(): void
     {
-        self::$dataDir = dirname(__DIR__, 2) . '/data/';
+        if (self::$pdo === null) {
+            $dbPath = dirname(__DIR__, 2) . '/data/database.sqlite';
+            self::$pdo = new PDO('sqlite:' . $dbPath);
+            self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        }
     }
 
-    private static function path(string $file): string
+    public static function read(string $table): array
     {
-        if (self::$dataDir === '') self::init();
-        return self::$dataDir . $file . '.json';
+        self::init();
+        try {
+            if ($table === 'profile' || $table === 'admin') {
+                $stmt = self::$pdo->prepare("SELECT value FROM settings WHERE key = ?");
+                $stmt->execute([$table]);
+                $json = $stmt->fetchColumn();
+                return $json ? (json_decode($json, true) ?? []) : [];
+            }
+            
+            $stmt = self::$pdo->query("SELECT data FROM $table");
+            $rows = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            $result = [];
+            foreach ($rows as $json) {
+                $item = json_decode($json, true);
+                if ($item) $result[] = $item;
+            }
+            return $result;
+        } catch (Exception $e) {
+            return [];
+        }
     }
 
-    public static function read(string $file): array
+    public static function write(string $table, array $data): bool
     {
-        $p = self::path($file);
-        if (!file_exists($p)) return [];
-        $json = file_get_contents($p);
-        return json_decode($json, true) ?? [];
-    }
-
-    public static function write(string $file, array $data): bool
-    {
-        $p = self::path($file);
-        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-        return file_put_contents($p, $json) !== false;
+        self::init();
+        try {
+            self::$pdo->beginTransaction();
+            if ($table === 'profile' || $table === 'admin') {
+                $json = json_encode($data, JSON_UNESCAPED_UNICODE);
+                $stmt = self::$pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)");
+                $stmt->execute([$table, $json]);
+            } else {
+                self::$pdo->exec("DELETE FROM $table");
+                $stmt = self::$pdo->prepare("INSERT INTO $table (id, data) VALUES (?, ?)");
+                foreach ($data as $item) {
+                    $json = json_encode($item, JSON_UNESCAPED_UNICODE);
+                    $id = $item['id'] ?? null;
+                    if ($id !== null) {
+                        $stmt->execute([$id, $json]);
+                    }
+                }
+            }
+            self::$pdo->commit();
+            return true;
+        } catch (Exception $e) {
+            self::$pdo->rollBack();
+            return false;
+        }
     }
 
     // ── Profile ──────────────────────────────────────────────────────────────

@@ -9,7 +9,6 @@
 
         <?php if (empty($posts)): ?>
         <div style="text-align:center; padding: 80px 0; color: var(--text-2);">
-            <div style="font-size: 4rem; margin-bottom: 20px;">📝</div>
             <p><?php echo $l === 'vi' ? 'Chưa có bài viết nào.' : 'No articles yet.'; ?></p>
         </div>
         <?php else: ?>
