@@ -33,6 +33,7 @@ class ApiController extends BaseController
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             $this->json(['error' => 'Method not allowed'], 405);
+            return;
         }
         $body = json_decode(file_get_contents('php://input'), true);
         $name = htmlspecialchars(trim($body['name'] ?? 'Visitor'), ENT_QUOTES);
@@ -40,6 +41,7 @@ class ApiController extends BaseController
         $clientId = htmlspecialchars(trim($body['client_id'] ?? ''), ENT_QUOTES);
         if (!$msg) {
             $this->json(['error' => 'Message is required'], 400);
+            return;
         }
         DataStore::addChatMessage(['name' => $name, 'message' => $msg, 'is_admin' => false, 'client_id' => $clientId]);
         $this->json(['success' => true]);

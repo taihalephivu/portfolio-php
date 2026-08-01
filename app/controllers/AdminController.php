@@ -6,6 +6,7 @@ class AdminController extends BaseController
     // ─── Login / Logout ───────────────────────────────────────────────────────
     public function login(): void
     {
+        if (Auth::isLoggedIn()) { $this->redirect('admin'); }
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $u = trim($_POST['username'] ?? '');
@@ -19,7 +20,6 @@ class AdminController extends BaseController
                     : 'Invalid username or password.';
             }
         }
-        if (Auth::isLoggedIn()) { $this->redirect('admin'); }
         $this->render('admin/login', compact('error'));
     }
 
@@ -70,7 +70,8 @@ class AdminController extends BaseController
     private function postForm(?int $id): void
     {
         $post = $id ? DataStore::getPostById($id) : null;
-        $success = $error = '';
+        $success = !empty($_GET['success']) ? ($this->lang === 'vi' ? 'Đã lưu bài viết thành công!' : 'Post saved successfully!') : '';
+        $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $title_vi   = trim($_POST['title_vi']   ?? '');
             $title_en   = trim($_POST['title_en']   ?? '');
@@ -85,7 +86,7 @@ class AdminController extends BaseController
             $date       = trim($_POST['date']   ?? date('Y-m-d'));
 
             if ($title_vi && $slug) {
-                $tags = array_map('trim', explode(',', $tags_raw));
+                $tags = array_filter(array_map('trim', explode(',', $tags_raw)));
                 $newPost = [
                     'id'        => $id ?? DataStore::nextPostId(),
                     'slug'      => $slug,
@@ -98,9 +99,16 @@ class AdminController extends BaseController
                     'published' => $published,
                     'author'    => 'Hưng',
                 ];
-                DataStore::savePost($newPost);
-                $post = $newPost;
-                $success = $this->lang === 'vi' ? 'Đã lưu bài viết thành công!' : 'Post saved successfully!';
+                if (DataStore::savePost($newPost)) {
+                    if (!$id) {
+                        $this->redirect('admin/posts/' . $newPost['id'] . '/edit?success=1');
+                        return;
+                    }
+                    $post = $newPost;
+                    $success = $this->lang === 'vi' ? 'Đã lưu bài viết thành công!' : 'Post saved successfully!';
+                } else {
+                    $error = $this->lang === 'vi' ? 'Lỗi khi lưu vào cơ sở dữ liệu.' : 'Database save error.';
+                }
             } else {
                 $error = $this->lang === 'vi' ? 'Vui lòng điền tiêu đề và slug.' : 'Please fill in title and slug.';
             }
@@ -131,6 +139,56 @@ class AdminController extends BaseController
             $profile['social']['linkedin'] = trim($_POST['linkedin'] ?? '');
             $profile['social']['facebook'] = trim($_POST['facebook'] ?? '');
             $profile['social']['telegram'] = trim($_POST['telegram'] ?? '');
+
+            // ── Skills ──
+            $rawSkills = $_POST['skills'] ?? [];
+            $skills = [];
+            foreach ($rawSkills as $s) {
+                $name = trim($s['name'] ?? '');
+                if ($name !== '') {
+                    $skills[] = [
+                        'icon'  => trim($s['icon']  ?? ''),
+                        'name'  => $name,
+                        'level' => max(0, min(100, intval($s['level'] ?? 0))),
+                    ];
+                }
+            }
+            $profile['skills'] = $skills;
+
+            // ── Experiences VI ──
+            $rawExpVI = $_POST['experiences_vi'] ?? [];
+            $expVI = [];
+            foreach ($rawExpVI as $e) {
+                $title = trim($e['title'] ?? '');
+                if ($title !== '') {
+                    $expVI[] = [
+                        'type'    => in_array($e['type'] ?? '', ['education', 'work']) ? $e['type'] : 'work',
+                        'title'   => $title,
+                        'company' => trim($e['company'] ?? ''),
+                        'period'  => trim($e['period']  ?? ''),
+                        'desc'    => trim($e['desc']    ?? ''),
+                    ];
+                }
+            }
+            $profile['experiences']['vi'] = $expVI;
+
+            // ── Experiences EN ──
+            $rawExpEN = $_POST['experiences_en'] ?? [];
+            $expEN = [];
+            foreach ($rawExpEN as $e) {
+                $title = trim($e['title'] ?? '');
+                if ($title !== '') {
+                    $expEN[] = [
+                        'type'    => in_array($e['type'] ?? '', ['education', 'work']) ? $e['type'] : 'work',
+                        'title'   => $title,
+                        'company' => trim($e['company'] ?? ''),
+                        'period'  => trim($e['period']  ?? ''),
+                        'desc'    => trim($e['desc']    ?? ''),
+                    ];
+                }
+            }
+            $profile['experiences']['en'] = $expEN;
+
             DataStore::saveProfile($profile);
             $success = $this->lang === 'vi' ? 'Đã cập nhật hồ sơ!' : 'Profile updated!';
         }
@@ -174,8 +232,9 @@ class AdminController extends BaseController
             $replyTo = trim($_POST['client_id'] ?? '');
             if ($msg && $replyTo) {
                 DataStore::addChatMessage(['name' => 'Admin', 'message' => $msg, 'is_admin' => true, 'client_id' => $replyTo]);
+                $this->redirect('admin/chat?client_id=' . urlencode($replyTo));
             }
-            $this->redirect('admin/chat?client_id=' . urlencode($replyTo));
+            $this->redirect('admin/chat');
         }
 
         $activeMessages = $activeClient && isset($sessions[$activeClient]) ? $sessions[$activeClient]['messages'] : [];
@@ -193,7 +252,8 @@ class AdminController extends BaseController
     private function projectForm(?int $id): void
     {
         $project = $id ? DataStore::getProjectById($id) : null;
-        $success = $error = '';
+        $success = !empty($_GET['success']) ? ($this->lang === 'vi' ? 'Đã lưu dự án thành công!' : 'Project saved successfully!') : '';
+        $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $title_vi     = trim($_POST['title_vi']     ?? '');
             $title_en     = trim($_POST['title_en']     ?? '');
@@ -222,9 +282,16 @@ class AdminController extends BaseController
                     'repo'     => $repo,
                     'pinned'   => $pinned,
                 ];
-                DataStore::saveProject($newProject);
-                $project = $newProject;
-                $success = $this->lang === 'vi' ? 'Đã lưu dự án thành công!' : 'Project saved successfully!';
+                if (DataStore::saveProject($newProject)) {
+                    if (!$id) {
+                        $this->redirect('admin/projects/' . $newProject['id'] . '/edit?success=1');
+                        return;
+                    }
+                    $project = $newProject;
+                    $success = $this->lang === 'vi' ? 'Đã lưu dự án thành công!' : 'Project saved successfully!';
+                } else {
+                    $error = $this->lang === 'vi' ? 'Lỗi khi lưu vào cơ sở dữ liệu.' : 'Database save error.';
+                }
             } else {
                 $error = $this->lang === 'vi' ? 'Vui lòng điền tiêu đề và slug.' : 'Please fill in title and slug.';
             }

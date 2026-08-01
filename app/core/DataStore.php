@@ -7,6 +7,16 @@ class DataStore
 {
     private static ?PDO $pdo = null;
 
+    /** Allowed table / settings-key names – prevents SQL injection via $table */
+    private static array $allowedTables = ['posts', 'projects', 'chat', 'profile', 'admin'];
+
+    private static function validateTable(string $table): void
+    {
+        if (!in_array($table, self::$allowedTables, true)) {
+            throw new \InvalidArgumentException("Invalid table name: $table");
+        }
+    }
+
     public static function init(): void
     {
         if (self::$pdo === null) {
@@ -26,7 +36,7 @@ class DataStore
                 $json = $stmt->fetchColumn();
                 return $json ? (json_decode($json, true) ?? []) : [];
             }
-            
+            self::validateTable($table);
             $stmt = self::$pdo->query("SELECT data FROM $table");
             $rows = $stmt->fetchAll(PDO::FETCH_COLUMN);
             $result = [];
@@ -50,6 +60,7 @@ class DataStore
                 $stmt = self::$pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)");
                 $stmt->execute([$table, $json]);
             } else {
+                self::validateTable($table);
                 self::$pdo->exec("DELETE FROM $table");
                 $stmt = self::$pdo->prepare("INSERT INTO $table (id, data) VALUES (?, ?)");
                 foreach ($data as $item) {
@@ -64,6 +75,7 @@ class DataStore
             return true;
         } catch (Exception $e) {
             self::$pdo->rollBack();
+            error_log("DataStore::write Error: " . $e->getMessage() . "\n", 3, dirname(__DIR__, 2) . '/data/error.log');
             return false;
         }
     }
