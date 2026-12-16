@@ -143,8 +143,8 @@ $isNew = empty($post);
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/theme/toastui-editor-dark.min.css">
 <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
 <style>
-    .toastui-editor-defaultUI { border: 1px solid var(--adm-border) !important; border-radius: 10px; overflow: hidden; font-family: inherit; }
-    [data-theme="dark"] .toastui-editor-defaultUI .toastui-editor-toolbar { background-color: var(--adm-input-bg) !important; }
+    .toastui-editor-defaultUI { border: 1px solid var(--adm-border) !important; border-radius: 0 !important; overflow: hidden; font-family: inherit; }
+    [data-theme="dark"] .toastui-editor-defaultUI .toastui-editor-toolbar { background-color: var(--adm-surface-2) !important; }
     [data-theme="dark"] .toastui-editor-defaultUI .ProseMirror { color: var(--adm-text) !important; font-family: inherit; }
     [data-theme="dark"] .toastui-editor-md-preview { background-color: var(--adm-bg) !important; color: var(--adm-text) !important; }
 </style>

@@ -74,7 +74,7 @@ $activeSession = ($activeClient && isset($sessions[$activeClient])) ? $sessions[
                 <input type="text" name="message" class="admin-chat-input"
                        placeholder="<?php echo $isVI ? 'Nhập phản hồi...' : 'Type your reply...'; ?>"
                        required autocomplete="off" autofocus>
-                <button type="submit" class="admin-btn admin-btn-primary" style="border-radius: 999px; padding: 10px 20px;">
+                <button type="submit" class="admin-btn admin-btn-primary" style="padding: 10px 20px;">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                     <?php echo $isVI ? 'Gửi' : 'Send'; ?>
                 </button>

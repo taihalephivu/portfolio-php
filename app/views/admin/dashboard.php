@@ -206,9 +206,9 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
                 <?php if (empty($recentSessions)): ?>
                     <div class="admin-empty" style="padding: 24px 10px;"><?php echo $isVI ? 'Chưa có tin nhắn nào.' : 'No messages yet.'; ?></div>
                 <?php else: ?>
-                    <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div style="display:flex; flex-direction:column;">
                     <?php foreach (array_slice($recentSessions, 0, 4) as $s): ?>
-                        <a href="<?php echo $base; ?>/admin/chat?client_id=<?php echo urlencode($s['client_id']); ?>" class="admin-chat-session" style="padding: 10px;">
+                        <a href="<?php echo $base; ?>/admin/chat?client_id=<?php echo urlencode($s['client_id']); ?>" class="admin-chat-session" style="padding: 10px 8px;">
                             <div class="admin-avatar" style="width:34px; height:34px; font-size:0.82rem;">
                                 <?php echo htmlspecialchars(strtoupper(mb_substr($s['name'], 0, 1, 'UTF-8'))); ?>
                             </div>
