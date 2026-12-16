@@ -76,7 +76,7 @@ body.admin-body {
     -webkit-font-smoothing: antialiased;
 }
 
-.admin-body a { color: inherit; text-decoration: none; }
+a { color: inherit; text-decoration: none; }
 
 /* ── Layout Shell ───────────────────────────────────────────── */
 .admin-layout {
@@ -517,33 +517,43 @@ body.admin-body {
 
 .admin-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
 
+a.admin-btn-primary,
 .admin-btn-primary {
     background: var(--adm-primary);
     color: var(--adm-primary-fg);
     border-color: var(--adm-primary);
 }
+a.admin-btn-primary:hover,
 .admin-btn-primary:hover {
     background: var(--adm-primary-hover);
+    color: var(--adm-primary-fg);
     border-color: var(--adm-primary-hover);
 }
 
+a.admin-btn-secondary,
+a.admin-btn-outline,
 .admin-btn-secondary,
 .admin-btn-outline {
     background: transparent;
     color: var(--adm-text);
     border-color: var(--adm-border-strong);
 }
+a.admin-btn-secondary:hover,
+a.admin-btn-outline:hover,
 .admin-btn-secondary:hover,
 .admin-btn-outline:hover {
     background: var(--adm-surface-2);
+    color: var(--adm-text);
     border-color: var(--adm-primary);
 }
 
+a.admin-btn-danger,
 .admin-btn-danger {
     background: var(--adm-err-bg);
     color: var(--adm-err-fg);
     border-color: var(--adm-err-bd);
 }
+a.admin-btn-danger:hover,
 .admin-btn-danger:hover {
     background: var(--adm-err-fg);
     color: #fff;
