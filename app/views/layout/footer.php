@@ -37,6 +37,6 @@
             <p class="footer-copy"><?php echo $t['footer_copy']; ?></p>
         </div>
     </footer>
-    <script src="<?php echo $this->asset('public/js/script.js'); ?>"></script>
+    <script src="<?php echo $this->asset('public/js/script.js'); ?>" defer></script>
 </body>
 </html>

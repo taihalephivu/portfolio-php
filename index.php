@@ -9,14 +9,25 @@
 $scriptDir = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
 define('BASE_PATH', $scriptDir);
 
-// ─── Session with Cookie Path Isolation ──────────────────────────────────────
-// Each subfolder gets its own session scope → no cookie conflicts between webs
-session_set_cookie_params([
-    'path'     => BASE_PATH . '/',
-    'httponly'  => true,
-    'samesite'  => 'Lax',
-]);
-session_start();
+// ─── Parse request URI ────────────────────────────────────────────────────────
+$requestUri = $_SERVER['REQUEST_URI'] ?? '/';
+$path = parse_url($requestUri, PHP_URL_PATH);
+if (BASE_PATH !== '' && str_starts_with($path, BASE_PATH)) {
+    $path = substr($path, strlen(BASE_PATH));
+}
+$path = '/' . ltrim($path, '/');
+$path = rtrim($path, '/') ?: '/';
+
+// ─── Session only where needed (/admin & /api/chat) ───────────────────────────
+// Avoids sending Cache-Control: no-store + Set-Cookie on public pages
+if (str_starts_with($path, '/admin') || str_starts_with($path, '/api/chat')) {
+    session_set_cookie_params([
+        'path'     => BASE_PATH . '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
 
 // ─── Autoload ────────────────────────────────────────────────────────────────
 require_once __DIR__ . '/app/core/DataStore.php';
@@ -27,22 +38,25 @@ require_once __DIR__ . '/app/controllers/BlogController.php';
 require_once __DIR__ . '/app/controllers/AdminController.php';
 require_once __DIR__ . '/app/controllers/ApiController.php';
 
-// ─── Parse request URI ────────────────────────────────────────────────────────
-$requestUri = $_SERVER['REQUEST_URI'] ?? '/';
-// Strip query string
-$path = parse_url($requestUri, PHP_URL_PATH);
-// Strip base path (e.g. /portfolio-php) – XAMPP sub-folder support
-if (BASE_PATH !== '' && str_starts_with($path, BASE_PATH)) {
-    $path = substr($path, strlen(BASE_PATH));
+// ─── Language resolution (Cookie-based for fast public caching) ───────────────
+$langCookie = $_COOKIE['lang'] ?? 'vi';
+$lang = in_array($langCookie, ['vi', 'en'], true) ? $langCookie : 'vi';
+$switchingLang = isset($_GET['lang']) && in_array($_GET['lang'], ['vi', 'en'], true);
+if ($switchingLang) {
+    $lang = $_GET['lang'];
+    setcookie('lang', $lang, [
+        'expires'  => time() + 86400 * 30,
+        'path'     => BASE_PATH . '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
 }
-$path = '/' . ltrim($path, '/');
-$path = rtrim($path, '/') ?: '/';
 
-// ─── Language resolution ─────────────────────────────────────────────────────
-if (isset($_GET['lang']) && in_array($_GET['lang'], ['vi', 'en'])) {
-    $_SESSION['lang'] = $_GET['lang'];
+if (!str_starts_with($path, '/admin') && !str_starts_with($path, '/api')) {
+    header($switchingLang
+        ? 'Cache-Control: no-store'
+        : 'Cache-Control: private, max-age=60');
 }
-$lang = $_SESSION['lang'] ?? 'vi';
 
 // ─── Router ──────────────────────────────────────────────────────────────────
 if ($path === '/' || $path === '/index.php') {
