@@ -1,63 +1,104 @@
+<?php
+$isVI          = $lang === 'vi';
+$activeSession = ($activeClient && isset($sessions[$activeClient])) ? $sessions[$activeClient] : null;
+?>
 <div class="admin-topbar">
-    <h1>💬 <?php echo $t['admin_chat'] ?? 'Chat'; ?></h1>
+    <div class="admin-topbar-left">
+        <h1><?php echo htmlspecialchars($t['admin_chat'] ?? 'Chat'); ?></h1>
+        <span class="admin-topbar-sub">
+            <?php echo count($sessions) . ' ' . ($isVI ? 'cuộc trò chuyện với khách truy cập' : 'visitor conversations'); ?>
+        </span>
+    </div>
 </div>
-<div class="admin-content" style="height: calc(100vh - 73px); display: flex; flex-direction: row; padding: 0;">
-    <!-- Sidebar -->
-    <div style="width: 300px; border-right: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; background: rgba(0,0,0,0.2);">
-        <div style="padding: 15px; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.06);">
-            <?php echo $lang === 'vi' ? 'Danh sách chat' : 'Chat sessions'; ?>
+
+<div class="admin-chat-shell">
+    <!-- Conversation Sidebar -->
+    <div class="admin-chat-sidebar">
+        <div class="admin-chat-sidebar-head">
+            <div class="admin-search-wrap" style="max-width:none; min-width:0;">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="chat-session-search" class="admin-search-input" placeholder="<?php echo $isVI ? 'Tìm cuộc trò chuyện...' : 'Search conversations...'; ?>">
+            </div>
         </div>
-        <div style="flex: 1; overflow-y: auto;">
-            <?php foreach ($sessions as $cid => $s): ?>
-                <a href="?client_id=<?php echo urlencode($cid); ?>" style="display: block; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.03); text-decoration: none; background: <?php echo $activeClient === $cid ? 'rgba(255,255,255,0.05)' : 'transparent'; ?>">
-                    <div style="color: #fff; font-weight: 500; margin-bottom: 5px;"><?php echo htmlspecialchars($s['name']); ?></div>
-                    <div style="color: #94A3B8; font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><?php echo htmlspecialchars($s['last_msg']); ?></div>
-                    <div style="color: #64748B; font-size: 0.7rem; margin-top: 5px;"><?php echo $s['last_time']; ?></div>
-                </a>
+        <div class="admin-chat-list" id="chat-session-list">
+            <?php foreach ($sessions as $cid => $s):
+                $initial = strtoupper(mb_substr($s['name'] ?: 'V', 0, 1, 'UTF-8'));
+                $searchData = mb_strtolower(($s['name'] ?? '') . ' ' . ($s['last_msg'] ?? '') . ' ' . $cid, 'UTF-8');
+            ?>
+            <a href="?client_id=<?php echo urlencode($cid); ?>"
+               class="admin-chat-session <?php echo $activeClient === $cid ? 'active' : ''; ?>"
+               data-search="<?php echo htmlspecialchars($searchData); ?>">
+                <div class="admin-avatar"><?php echo htmlspecialchars($initial); ?></div>
+                <div class="admin-chat-session-meta">
+                    <div class="admin-chat-session-top">
+                        <span class="admin-chat-session-name"><?php echo htmlspecialchars($s['name']); ?></span>
+                        <span class="admin-chat-session-time"><?php echo htmlspecialchars($s['last_time']); ?></span>
+                    </div>
+                    <div class="admin-chat-session-preview"><?php echo htmlspecialchars($s['last_msg']); ?></div>
+                </div>
+            </a>
             <?php endforeach; ?>
             <?php if (empty($sessions)): ?>
-                <div style="padding: 20px; text-align: center; color: #64748B;"><?php echo $lang === 'vi' ? 'Chưa có phiên nào.' : 'No sessions.'; ?></div>
+                <div class="admin-empty"><?php echo $isVI ? 'Chưa có cuộc trò chuyện nào.' : 'No conversations yet.'; ?></div>
             <?php endif; ?>
         </div>
     </div>
-    
-    <!-- Chat Area -->
-    <div style="flex: 1; display: flex; flex-direction: column;">
-        <?php if ($activeClient && isset($sessions[$activeClient])): ?>
-            <!-- Messages -->
-            <div class="admin-chat-messages" id="admin-chat-msgs" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px;">
-                <?php foreach ($messages as $msg): ?>
-                <div style="display:flex; flex-direction:column; max-width: 75%; align-self: <?php echo ($msg['is_admin'] ?? false) ? 'flex-end; align-items:flex-end' : 'flex-start'; ?>; gap: 4px;">
-                    <span style="font-size: 0.72rem; color: #64748B;"><?php echo htmlspecialchars($msg['name']); ?> · <?php echo $msg['time']; ?></span>
-                    <div style="padding: 12px 16px; border-radius: 16px; font-size: 0.9rem; line-height: 1.5;
-                        <?php echo ($msg['is_admin'] ?? false)
-                            ? 'background: linear-gradient(135deg, #1D4ED8, #6D28D9); color: #fff; border-bottom-right-radius: 4px;'
-                            : 'background: rgba(255,255,255,0.06); color: #E2E8F0; border: 1px solid rgba(255,255,255,0.08); border-bottom-left-radius: 4px;'; ?>">
-                        <?php echo htmlspecialchars($msg['message']); ?>
+
+    <!-- Active Chat Panel -->
+    <div class="admin-chat-panel">
+        <?php if ($activeSession): ?>
+            <div class="admin-chat-panel-head">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <div class="admin-avatar"><?php echo htmlspecialchars(strtoupper(mb_substr($activeSession['name'] ?: 'V', 0, 1, 'UTF-8'))); ?></div>
+                    <div>
+                        <div style="font-weight:700; font-size:0.95rem; color:var(--adm-text);"><?php echo htmlspecialchars($activeSession['name']); ?></div>
+                        <div style="font-size:0.75rem; color:var(--adm-text-3);">ID: <?php echo htmlspecialchars($activeClient); ?> · <?php echo count($messages) . ' ' . ($isVI ? 'tin nhắn' : 'messages'); ?></div>
                     </div>
+                </div>
+            </div>
+
+            <div class="admin-chat-messages" id="admin-chat-msgs">
+                <?php foreach ($messages as $msg):
+                    $isAdmin = (bool)($msg['is_admin'] ?? false);
+                ?>
+                <div class="admin-chat-msg <?php echo $isAdmin ? 'admin' : 'visitor'; ?>">
+                    <span class="admin-chat-msg-meta"><?php echo htmlspecialchars($msg['name'] ?? ''); ?> · <?php echo htmlspecialchars($msg['time'] ?? ''); ?></span>
+                    <div class="admin-chat-bubble"><?php echo nl2br(htmlspecialchars($msg['message'] ?? '')); ?></div>
                 </div>
                 <?php endforeach; ?>
             </div>
 
-            <!-- Reply form -->
-            <form method="POST" action="" style="border-top: 1px solid rgba(255,255,255,0.06); padding: 15px; display: flex; gap: 10px; background: rgba(0,0,0,0.2);">
+            <form method="POST" action="" class="admin-chat-composer">
                 <?php echo Auth::csrfField(); ?>
                 <input type="hidden" name="client_id" value="<?php echo htmlspecialchars($activeClient); ?>">
-                <input type="text" name="message" class="admin-chat-input" style="flex: 1; padding: 10px 15px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff;"
-                       placeholder="<?php echo $lang === 'vi' ? 'Nhập phản hồi...' : 'Type your reply...'; ?>"
-                       required autocomplete="off">
-                <button type="submit" class="admin-btn admin-btn-primary" style="border-radius: 20px;">
-                    <?php echo $lang === 'vi' ? 'Gửi' : 'Send'; ?>
+                <input type="text" name="message" class="admin-chat-input"
+                       placeholder="<?php echo $isVI ? 'Nhập phản hồi...' : 'Type your reply...'; ?>"
+                       required autocomplete="off" autofocus>
+                <button type="submit" class="admin-btn admin-btn-primary" style="border-radius: 999px; padding: 10px 20px;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    <?php echo $isVI ? 'Gửi' : 'Send'; ?>
                 </button>
             </form>
         <?php else: ?>
-            <div style="flex: 1; display: flex; align-items: center; justify-content: center; color: #64748B;">
-                <?php echo $lang === 'vi' ? 'Chọn một cuộc trò chuyện' : 'Select a conversation'; ?>
+            <div class="admin-empty" style="margin:auto;">
+                <?php echo $isVI ? 'Chọn một cuộc trò chuyện ở danh sách bên trái để trả lời.' : 'Select a conversation on the left to reply.'; ?>
             </div>
         <?php endif; ?>
     </div>
 </div>
+
 <script>
+(function() {
     const msgs = document.getElementById('admin-chat-msgs');
     if (msgs) msgs.scrollTop = msgs.scrollHeight;
+
+    const search = document.getElementById('chat-session-search');
+    const items  = document.querySelectorAll('#chat-session-list .admin-chat-session');
+    search?.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase();
+        items.forEach(item => {
+            item.style.display = (!q || (item.dataset.search || '').includes(q)) ? '' : 'none';
+        });
+    });
+})();
 </script>
