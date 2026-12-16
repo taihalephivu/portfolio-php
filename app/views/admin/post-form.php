@@ -14,6 +14,7 @@
 
     <div class="admin-card">
         <form method="POST" action="" class="admin-form">
+            <?php echo Auth::csrfField(); ?>
             <div class="form-grid">
                 <div>
                     <label>Tiêu đề (VI)</label>

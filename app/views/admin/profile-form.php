@@ -17,6 +17,7 @@ $isVI        = $lang === 'vi';
 
     <div class="admin-card">
         <form method="POST" action="" class="admin-form">
+            <?php echo Auth::csrfField(); ?>
 
             <!-- ═══════════ THÔNG TIN CƠ BẢN ═══════════ -->
             <p class="profile-section-divider">👤 <?php echo $isVI ? 'Thông tin cơ bản' : 'Basic Info'; ?></p>

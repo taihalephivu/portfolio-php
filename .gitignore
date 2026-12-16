@@ -1,0 +1,11 @@
+# Live SQLite database and logs (do not commit runtime data)
+data/database.sqlite
+data/database.sqlite-wal
+data/database.sqlite-shm
+data/error.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     chatMsg?.addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
 
     function loadChatMessages() {
-        fetch(baseUrl + '/api/chat/messages?client_id=' + clientId)
+        fetch(baseUrl + '/api/chat/messages?client_id=' + encodeURIComponent(clientId))
             .then(r => r.json())
             .then(msgs => renderMessages(msgs))
             .catch(() => {});
@@ -207,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const div = document.createElement('div');
             div.className = 'chat-msg ' + (isAdmin ? 'admin' : 'visitor');
             div.innerHTML = `
-                <span class="chat-msg-name">${escHtml(msg.name)} · ${msg.time}</span>
+                <span class="chat-msg-name">${escHtml(msg.name)} · ${escHtml(msg.time)}</span>
                 <div class="chat-bubble">${escHtml(msg.message)}</div>
             `;
             chatMessages.appendChild(div);
@@ -240,7 +240,8 @@ document.addEventListener('DOMContentLoaded', () => {
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;');
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -333,7 +334,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             else if (item.type === 'skill') typeLabel = 'Kỹ năng';
                             else if (item.type === 'experience') typeLabel = 'Kinh nghiệm';
                             
-                            let url = item.url;
+                            let rawUrl = String(item.url || '#');
+                            let url = /^(https?:\/\/|\/|#)/i.test(rawUrl) ? escHtml(rawUrl) : '#';
 
                             return `
                             <a href="${url}" class="search-result-item">

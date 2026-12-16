@@ -37,11 +37,14 @@
                         <a href="<?php echo $base; ?>/admin/projects/<?php echo $proj['id']; ?>/edit" style="color: #60A5FA;">
                             <?php echo $lang === 'vi' ? 'Sửa' : 'Edit'; ?>
                         </a>
-                        <a href="<?php echo $base; ?>/admin/projects/<?php echo $proj['id']; ?>/delete"
-                           onclick="return confirm('<?php echo $lang === 'vi' ? 'Xác nhận xóa dự án này?' : 'Delete this project?'; ?>')"
-                           style="color: #F87171;">
-                            <?php echo $lang === 'vi' ? 'Xóa' : 'Delete'; ?>
-                        </a>
+                        <form method="POST" action="<?php echo $base; ?>/admin/projects/<?php echo $proj['id']; ?>/delete"
+                              onsubmit="return confirm('<?php echo $lang === 'vi' ? 'Xác nhận xóa dự án này?' : 'Delete this project?'; ?>')"
+                              style="display:inline; margin:0;">
+                            <?php echo Auth::csrfField(); ?>
+                            <button type="submit" style="background:none; border:none; padding:0; cursor:pointer; color: #F87171; font: inherit;">
+                                <?php echo $lang === 'vi' ? 'Xóa' : 'Delete'; ?>
+                            </button>
+                        </form>
                         <?php if (!empty($proj['demo'])): ?>
                         <a href="<?php echo htmlspecialchars($proj['demo']); ?>" target="_blank" style="color: #94A3B8; font-size: 0.8rem;">
                             Demo ↗

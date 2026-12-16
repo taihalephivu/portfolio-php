@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo $base; ?>/public/css/style.css">
+    <link rel="stylesheet" href="<?php echo $this->asset('public/css/style.css'); ?>">
 </head>
 <body class="admin-body">
 <div class="admin-login-page">
@@ -26,6 +26,7 @@
         <?php endif; ?>
 
         <form method="POST" action="" class="admin-form">
+            <?php echo Auth::csrfField(); ?>
             <label for="admin-username"><?php echo $t['admin_username']; ?></label>
             <input type="text" id="admin-username" name="username" autocomplete="username" required placeholder="admin">
 

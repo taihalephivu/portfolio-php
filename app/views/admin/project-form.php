@@ -14,6 +14,7 @@
 
     <div class="admin-card">
         <form method="POST" action="" class="admin-form">
+            <?php echo Auth::csrfField(); ?>
             <div class="form-grid">
                 <div>
                     <label><?php echo $lang === 'vi' ? 'Tên dự án (VI)' : 'Project Name (VI)'; ?></label>

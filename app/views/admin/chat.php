@@ -41,6 +41,7 @@
 
             <!-- Reply form -->
             <form method="POST" action="" style="border-top: 1px solid rgba(255,255,255,0.06); padding: 15px; display: flex; gap: 10px; background: rgba(0,0,0,0.2);">
+                <?php echo Auth::csrfField(); ?>
                 <input type="hidden" name="client_id" value="<?php echo htmlspecialchars($activeClient); ?>">
                 <input type="text" name="message" class="admin-chat-input" style="flex: 1; padding: 10px 15px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: #fff;"
                        placeholder="<?php echo $lang === 'vi' ? 'Nhập phản hồi...' : 'Type your reply...'; ?>"

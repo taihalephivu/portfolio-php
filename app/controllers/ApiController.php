@@ -21,7 +21,11 @@ class ApiController extends BaseController
 
     private function getChatMessages(): void
     {
-        $clientId = $_GET['client_id'] ?? '';
+        $clientId = trim($_GET['client_id'] ?? '');
+        if ($clientId === '') {
+            $this->json([]);
+            return;
+        }
         $allMsgs = DataStore::getChat();
         $msgs = array_values(array_filter($allMsgs, function($m) use ($clientId) {
             return ($m['client_id'] ?? '') === $clientId;
@@ -35,15 +39,57 @@ class ApiController extends BaseController
             $this->json(['error' => 'Method not allowed'], 405);
             return;
         }
+
+        // Session-based rate limiting: min 2s between sends & max 10 messages per 60s
+        $now = time();
+        $history = array_values(array_filter(
+            $_SESSION['chat_rate_log'] ?? [],
+            fn($ts) => ($now - $ts) < 60
+        ));
+        if (!empty($history) && ($now - end($history)) < 2) {
+            $this->json(['error' => 'Please wait a moment before sending again'], 429);
+            return;
+        }
+        if (count($history) >= 10) {
+            $this->json(['error' => 'Too many messages. Please try again later.'], 429);
+            return;
+        }
+
         $body = json_decode(file_get_contents('php://input'), true);
-        $name = htmlspecialchars(trim($body['name'] ?? 'Visitor'), ENT_QUOTES);
-        $msg  = htmlspecialchars(trim($body['message'] ?? ''), ENT_QUOTES);
-        $clientId = htmlspecialchars(trim($body['client_id'] ?? ''), ENT_QUOTES);
-        if (!$msg) {
+        if (!is_array($body)) {
+            $this->json(['error' => 'Invalid JSON payload'], 400);
+            return;
+        }
+
+        $name     = trim((string)($body['name'] ?? ''));
+        $msg      = trim((string)($body['message'] ?? ''));
+        $clientId = trim((string)($body['client_id'] ?? ''));
+
+        if ($name === '') {
+            $name = 'Visitor';
+        }
+        $name = mb_substr($name, 0, 40, 'UTF-8');
+
+        if ($msg === '') {
             $this->json(['error' => 'Message is required'], 400);
             return;
         }
-        DataStore::addChatMessage(['name' => $name, 'message' => $msg, 'is_admin' => false, 'client_id' => $clientId]);
+        if (mb_strlen($msg, 'UTF-8') > 300) {
+            $this->json(['error' => 'Message must be 300 characters or fewer'], 400);
+            return;
+        }
+        if (!preg_match('/^[a-zA-Z0-9_-]{4,64}$/', $clientId)) {
+            $this->json(['error' => 'Invalid client_id'], 400);
+            return;
+        }
+
+        if (!DataStore::addChatMessage(['name' => $name, 'message' => $msg, 'is_admin' => false, 'client_id' => $clientId])) {
+            $this->json(['error' => 'Failed to save message'], 500);
+            return;
+        }
+
+        $history[] = $now;
+        $_SESSION['chat_rate_log'] = $history;
         $this->json(['success' => true]);
     }
 

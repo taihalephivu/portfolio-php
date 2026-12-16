@@ -47,9 +47,13 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
         <script>
-            const contentMd = <?php echo json_encode($post['content'][$l] ?? $post['content']['vi'] ?? ''); ?>;
-            document.getElementById('blog-content').innerHTML = marked.parse(contentMd);
+            const contentMd = <?php echo json_encode($post['content'][$l] ?? $post['content']['vi'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+            const renderedHtml = marked.parse(contentMd);
+            document.getElementById('blog-content').innerHTML = typeof DOMPurify !== 'undefined'
+                ? DOMPurify.sanitize(renderedHtml)
+                : renderedHtml;
         </script>
 
         <!-- Back -->

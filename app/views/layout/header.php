@@ -16,7 +16,7 @@
     <meta name="theme-color" content="#1E40AF">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="<?php echo $base; ?>/public/css/style.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo $this->asset('public/css/style.css'); ?>">
 </head>
 <body>
     <!-- Background Glows -->
