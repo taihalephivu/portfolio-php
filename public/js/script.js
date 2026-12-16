@@ -93,7 +93,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Homepage scroll spy
-        const sections = document.querySelectorAll('section[id], header[id]');
+        const sections = document.querySelectorAll('section[id], header[id], footer[id]');
         let current = '';
         sections.forEach(sec => {
             if (window.scrollY >= sec.offsetTop - 120) current = sec.id;

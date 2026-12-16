@@ -795,253 +795,7 @@ section { padding: 100px 0; scroll-margin-top: 70px; }
 .cv-header { text-align: center; margin-bottom: 60px; }
 .cv-download-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 24px; }
 
-/* ============================================================
-   CONTACT SECTION (Sharp Editorial Monochrome)
-   ============================================================ */
-#contact {
-    background: var(--bg-alt);
-    border-top: 1px solid var(--border);
-}
-
-.contact-frame {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    border: 1px solid var(--border);
-    background: var(--surface);
-}
-
-.contact-lead {
-    padding: 48px;
-    border-right: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.contact-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-2);
-    margin-bottom: 18px;
-}
-
-.contact-status-dot {
-    width: 7px;
-    height: 7px;
-    background: #16A34A;
-    display: inline-block;
-}
-
-.contact-heading {
-    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.15;
-    color: var(--text);
-    margin-bottom: 14px;
-}
-
-.contact-desc {
-    color: var(--text-2);
-    font-size: 0.98rem;
-    line-height: 1.7;
-    max-width: 48ch;
-    margin-bottom: 28px;
-}
-
-.contact-email-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 14px 16px;
-    border: 1px solid var(--border);
-    background: var(--bg-alt);
-    margin-bottom: 24px;
-    flex-wrap: wrap;
-}
-
-.contact-email-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.contact-email-label {
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    color: var(--text-3);
-}
-
-.contact-email-value {
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: var(--text);
-    word-break: break-all;
-}
-
-.contact-email-value:hover { text-decoration: underline; }
-
-.contact-email-actions {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    flex-shrink: 0;
-}
-
-.contact-copy-btn,
-.contact-send-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 7px 12px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text);
-    background: transparent;
-    border: none;
-    transition: background 0.15s, color 0.15s;
-}
-
-.contact-send-btn { border-left: 1px solid var(--border); }
-
-.contact-copy-btn:hover,
-.contact-send-btn:hover,
-.contact-copy-btn.copied {
-    background: var(--primary);
-    color: var(--bg);
-}
-
-.contact-cta-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.contact-cta-row .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-/* Right Column: Social Directory */
-.contact-channels {
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-}
-
-.contact-channels-head {
-    padding: 16px 28px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--text-3);
-}
-
-.contact-channels-count {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-
-.contact-channel-list {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-}
-
-.contact-channel-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 22px 28px;
-    border-bottom: 1px solid var(--border);
-    color: var(--text);
-    flex: 1;
-    transition: background 0.18s ease, color 0.18s ease;
-}
-
-.contact-channel-row:last-child { border-bottom: none; }
-
-.contact-channel-row:hover {
-    background: var(--primary);
-    color: var(--bg);
-}
-
-.contact-channel-left {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    min-width: 0;
-}
-
-.contact-channel-icon {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: border-color 0.18s ease;
-}
-
-.contact-channel-icon svg { width: 17px; height: 17px; }
-
-.contact-channel-row:hover .contact-channel-icon {
-    border-color: currentColor;
-}
-
-.contact-channel-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.contact-channel-name {
-    font-size: 0.95rem;
-    font-weight: 700;
-    line-height: 1.25;
-}
-
-.contact-channel-handle {
-    font-size: 0.78rem;
-    color: var(--text-3);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: color 0.18s ease;
-}
-
-.contact-channel-row:hover .contact-channel-handle {
-    color: inherit;
-    opacity: 0.78;
-}
-
-.contact-channel-arrow {
-    font-size: 1.1rem;
-    font-weight: 600;
-    flex-shrink: 0;
-    transition: transform 0.18s ease;
-}
-
-.contact-channel-row:hover .contact-channel-arrow {
-    transform: translate(3px, -3px);
-}
+/* (Contact section merged into unified .site-footer below) */
 
 /* ============================================================
    CHAT WIDGET
@@ -1214,22 +968,228 @@ section { padding: 100px 0; scroll-margin-top: 70px; }
 .chat-send-btn:hover { opacity: 0.85; }
 
 /* ============================================================
-   FOOTER
+   UNIFIED CONTACT & FOOTER
    ============================================================ */
-footer {
-    background: var(--surface-2);
+.site-footer {
+    background: var(--bg-alt);
     color: var(--text-2);
-    text-align: center;
-    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    padding: 64px 0 28px;
+    text-align: left;
+    scroll-margin-top: 70px;
 }
-.footer-inner { max-width: 1200px; margin: 0 auto; }
-.footer-logo {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--text);
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(150px, 0.75fr) minmax(200px, 1fr);
+    gap: 48px;
+    padding-bottom: 44px;
+}
+
+.footer-top-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
     margin-bottom: 12px;
 }
-.footer-copy { font-size: 0.85rem; opacity: 0.65; }
+
+.footer-logo {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: var(--text);
+}
+
+.footer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-2);
+    padding: 3px 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.footer-status-dot {
+    width: 6px;
+    height: 6px;
+    background: #16A34A;
+    display: inline-block;
+}
+
+.footer-desc {
+    color: var(--text-2);
+    font-size: 0.92rem;
+    line-height: 1.65;
+    max-width: 44ch;
+    margin-bottom: 20px;
+}
+
+.footer-email-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.footer-email-link {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-all;
+}
+.footer-email-link:hover { text-decoration: underline; }
+
+.footer-email-actions {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+}
+
+.footer-email-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    transition: background 0.15s, color 0.15s;
+}
+.footer-email-btn + .footer-email-btn { border-left: 1px solid var(--border); }
+.footer-email-btn:hover,
+.footer-email-btn.copied {
+    background: var(--primary);
+    color: var(--bg);
+}
+
+.footer-cta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.footer-cta-row .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.footer-col-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-3);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.footer-nav-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.footer-nav-list a {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text-2);
+    transition: color 0.15s;
+}
+.footer-nav-list a:hover { color: var(--text); }
+
+.footer-social-list {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.footer-social-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.15s, color 0.15s;
+}
+.footer-social-link:last-child { border-bottom: none; }
+.footer-social-link:hover {
+    background: var(--primary);
+    color: var(--bg);
+}
+
+.footer-social-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+.footer-social-left svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+.footer-social-arrow {
+    font-size: 0.9rem;
+    transition: transform 0.15s;
+}
+.footer-social-link:hover .footer-social-arrow {
+    transform: translate(2px, -2px);
+}
+
+.footer-bottom {
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.footer-copy {
+    font-size: 0.8rem;
+    color: var(--text-3);
+}
+
+.footer-bottom-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: var(--text-3);
+}
+.footer-bottom-right a { color: var(--text-3); font-weight: 600; }
+.footer-bottom-right a.active,
+.footer-bottom-right a:hover { color: var(--text); }
+.footer-sep { opacity: 0.5; }
+
+.footer-top-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0;
+    transition: color 0.15s;
+}
+.footer-top-btn:hover { color: var(--text); }
 
 /* ============================================================
    ANIMATIONS (Reveal on scroll)
@@ -1315,7 +1275,7 @@ footer {
     .hero-content { gap: 50px; }
     .avatar-img { width: 250px; height: 250px; }
     .about-grid { gap: 40px; }
-    .contact-lead { padding: 36px; }
+    .footer-grid { gap: 32px; }
 }
 
 /* ── Tablet / small laptop ─────────────────────────────────── */
@@ -1352,8 +1312,8 @@ footer {
 
     /* Sections */
     .about-grid { grid-template-columns: 1fr; }
-    .contact-frame { grid-template-columns: 1fr; }
-    .contact-lead { border-right: none; border-bottom: 1px solid var(--border); padding: 32px 24px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    .footer-brand-col { grid-column: 1 / -1; }
     .projects-header { flex-direction: column; align-items: flex-start; }
     #project-search { width: 100%; }
 }
@@ -1411,13 +1371,12 @@ footer {
     .post-single-title { font-size: clamp(1.5rem, 6vw, 2rem); }
     .post-single-meta { gap: 12px; font-size: 0.83rem; }
 
-    /* Contact */
-    .contact-lead { padding: 24px 18px; }
-    .contact-channels-head { padding: 14px 18px; }
-    .contact-channel-row { padding: 16px 18px; }
-    .contact-email-box { padding: 12px; }
-    .contact-email-actions { width: 100%; }
-    .contact-copy-btn, .contact-send-btn { flex: 1; justify-content: center; }
+    /* Footer */
+    .site-footer { padding: 48px 0 24px; }
+    .footer-grid { grid-template-columns: 1fr; gap: 28px; padding-bottom: 32px; }
+    .footer-email-actions { width: 100%; }
+    .footer-email-btn { flex: 1; justify-content: center; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; gap: 10px; }
 
     /* Back to top + chat widget spacing */
     .back-to-top { bottom: 20px; right: 20px; width: 42px; height: 42px; }

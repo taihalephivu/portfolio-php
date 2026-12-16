@@ -37,7 +37,7 @@
                 <li><a href="<?php echo $base; ?>/blog"        id="nav-blog"><?php echo $t['nav_blog']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/#about"      id="nav-about"><?php echo $t['nav_about']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/cv"          id="nav-cv"><?php echo $t['nav_cv']; ?></a></li>
-                <li><a href="<?php echo $base; ?>/#contact"    id="nav-contact"><?php echo $t['nav_contact']; ?></a></li>
+                <li><a href="#contact"                     id="nav-contact"><?php echo $t['nav_contact']; ?></a></li>
             </ul>
 
             <!-- Controls -->
