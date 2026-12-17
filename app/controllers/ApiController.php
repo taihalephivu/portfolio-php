@@ -162,12 +162,13 @@ class ApiController extends BaseController
         $profile = DataStore::getProfile();
         $matchedOthers = [];
         
-        // Static sections
+        // Static sections (localized)
+        $isEN = $this->lang === 'en';
         $sections = [
-            'Liên hệ' => ['keywords' => ['liên hệ', 'contact', 'email', 'social'], 'url' => $this->url('#contact')],
-            'Giới thiệu' => ['keywords' => ['giới thiệu', 'about', 'profile', 'bio', 'tiểu sử'], 'url' => $this->url('#about')],
-            'Kỹ năng' => ['keywords' => ['kỹ năng', 'skill', 'skills', 'công nghệ'], 'url' => $this->url('#skills')],
-            'Kinh nghiệm' => ['keywords' => ['kinh nghiệm', 'experience', 'làm việc', 'học tập'], 'url' => $this->url('#experience')]
+            ($isEN ? 'Contact' : 'Liên hệ')       => ['keywords' => ['liên hệ', 'contact', 'email', 'social'], 'url' => '#contact'],
+            ($isEN ? 'About' : 'Giới thiệu')      => ['keywords' => ['giới thiệu', 'about', 'profile', 'bio', 'tiểu sử'], 'url' => $this->url('#about')],
+            ($isEN ? 'Skills' : 'Kỹ năng')        => ['keywords' => ['kỹ năng', 'skill', 'skills', 'công nghệ'], 'url' => $this->url('#skills')],
+            ($isEN ? 'Experience' : 'Kinh nghiệm') => ['keywords' => ['kinh nghiệm', 'experience', 'làm việc', 'học tập'], 'url' => $this->url('#experience')],
         ];
         foreach ($sections as $name => $sec) {
             foreach ($sec['keywords'] as $kw) {

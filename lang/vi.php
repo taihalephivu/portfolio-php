@@ -29,7 +29,7 @@ return [
     'back_to_blog'    => 'Về danh sách bài viết',
     'published_on'    => 'Đăng ngày',
     // CV
-    'cv_download'     => '⬇ Tải CV (PDF)',
+    'cv_download'     => 'Tải CV (PDF)',
     'cv_work'         => 'Kinh nghiệm làm việc',
     'cv_edu'          => 'Học tập',
     // Contact

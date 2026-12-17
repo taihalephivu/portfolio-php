@@ -29,7 +29,7 @@ return [
     'back_to_blog'    => 'Back to Blog',
     'published_on'    => 'Published on',
     // CV
-    'cv_download'     => '⬇ Download CV (PDF)',
+    'cv_download'     => 'Download CV (PDF)',
     'cv_work'         => 'Work Experience',
     'cv_edu'          => 'Education',
     // Contact
