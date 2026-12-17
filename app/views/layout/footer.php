@@ -25,7 +25,6 @@ if (!empty($footerSocial['telegram'])) $footerChannels[] = ['id' => 'telegram', 
                 <!-- Messages loaded by JS -->
             </div>
             <div class="chat-footer">
-                <span class="chat-error" id="chat-error"></span>
                 <input id="chat-name" class="chat-input" type="text" placeholder="<?php echo $t['chat_ph']; ?>" maxlength="40">
                 <div class="chat-send-row">
                     <input id="chat-msg" class="chat-input" type="text" placeholder="<?php echo $t['chat_msg_ph']; ?>" maxlength="300">
@@ -39,6 +38,13 @@ if (!empty($footerSocial['telegram'])) $footerChannels[] = ['id' => 'telegram', 
             </svg>
         </button>
     </div>
+
+    <!-- ═══════════════ BACK TO TOP ═══════════════ -->
+    <button class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"/>
+        </svg>
+    </button>
 
     <!-- ═══════════════ UNIFIED CONTACT & FOOTER ═══════════════ -->
     <footer id="contact" class="site-footer">

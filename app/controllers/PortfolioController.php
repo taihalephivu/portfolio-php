@@ -6,12 +6,10 @@ class PortfolioController extends BaseController
 {
     public function index(): void
     {
-        $profile       = DataStore::getProfile();
-        $allProjects   = DataStore::getProjects();
-        $projects      = array_values(array_filter($allProjects, fn($p) => $p['pinned'] ?? false));
-        $totalProjects = count($allProjects);
-        $posts         = DataStore::getPosts();
-        $data = compact('profile', 'projects', 'totalProjects', 'posts');
+        $profile  = DataStore::getProfile();
+        $projects = DataStore::getPinnedProjects();
+        $posts    = DataStore::getPosts();
+        $data = compact('profile', 'projects', 'posts');
 
         $this->render('layout/header', $data);
         $this->render('pages/home',    $data);
