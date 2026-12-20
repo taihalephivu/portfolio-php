@@ -164,7 +164,7 @@ $experiences = $profile['experiences'][$l] ?? [];
 <!-- ═══════════════ PROJECTS (PINNED) ═══════════════ -->
 <section id="projects">
     <div class="container">
-        <div class="projects-header reveal" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:40px;">
+        <div class="projects-header reveal">
             <div>
                 <h2 class="section-title"><?php echo $t['projects_title']; ?></h2>
             </div>
@@ -213,7 +213,7 @@ $experiences = $profile['experiences'][$l] ?? [];
 <!-- ═══════════════ BLOG ═══════════════ -->
 <section id="blog" style="background: var(--bg-alt);">
     <div class="container">
-        <div class="section-header reveal" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:40px;">
+        <div class="section-header projects-header reveal">
             <div>
                 <h2 class="section-title"><?php echo $t['blog_title']; ?></h2>
             </div>
