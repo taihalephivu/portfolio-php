@@ -1,10 +1,10 @@
 <?php $l = $lang; ?>
 
-<main style="padding-top: 100px; min-height: 80vh;">
-    <div class="container" style="max-width: 900px; padding-bottom: 80px;">
+<main class="page-main">
+    <div class="container page-container-narrow">
 
         <!-- Header -->
-        <div style="margin-bottom: 50px;">
+        <div class="post-single-header">
             <a href="<?php echo $base; ?>/blog" class="btn btn-outline btn-sm" style="margin-bottom: 24px; display:inline-flex; align-items:center; gap:8px;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                 <?php echo $t['back_to_blog']; ?>
@@ -40,7 +40,7 @@
         <?php endif; ?>
 
         <!-- Content -->
-        <div class="card" style="padding: 48px;">
+        <div class="card post-content-card">
             <div class="post-content" id="blog-content">
                 <!-- Content injected via JS -->
             </div>

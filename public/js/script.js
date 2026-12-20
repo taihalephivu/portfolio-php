@@ -36,16 +36,35 @@ document.addEventListener('DOMContentLoaded', () => {
     // ─────────────────────────────────────────────────────────────────────────
     // 2. HAMBURGER MOBILE MENU
     // ─────────────────────────────────────────────────────────────────────────
-    const hamburger = document.getElementById('hamburger');
-    const navLinks  = document.getElementById('nav-links');
+    const hamburger   = document.getElementById('hamburger');
+    const navLinks    = document.getElementById('nav-links');
+    const navBackdrop = document.getElementById('nav-backdrop');
+
+    function setMobileMenu(open) {
+        if (!navLinks) return;
+        navLinks.classList.toggle('mobile-open', open);
+        hamburger?.classList.toggle('is-open', open);
+        hamburger?.setAttribute('aria-expanded', open ? 'true' : 'false');
+        navBackdrop?.classList.toggle('open', open);
+        document.body.classList.toggle('menu-open', open);
+    }
 
     hamburger?.addEventListener('click', () => {
-        navLinks?.classList.toggle('mobile-open');
+        const willOpen = !navLinks?.classList.contains('mobile-open');
+        setMobileMenu(willOpen);
+    });
+
+    navBackdrop?.addEventListener('click', () => setMobileMenu(false));
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navLinks?.classList.contains('mobile-open')) {
+            setMobileMenu(false);
+        }
     });
 
     // Close menu when a link is clicked
     navLinks?.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => navLinks.classList.remove('mobile-open'));
+        link.addEventListener('click', () => setMobileMenu(false));
     });
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -294,46 +313,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // 11. NAV GLOBAL SEARCH
+    // 11. NAV GLOBAL SEARCH (Desktop + Mobile Drawer)
     // ─────────────────────────────────────────────────────────────────────────
-    const navSearchInput = document.getElementById('nav-search-input');
-    const navSearchResults = document.getElementById('nav-search-results');
-    
-    if (navSearchInput && navSearchResults) {
+    function setupGlobalSearch(inputEl, resultsEl, closeMenuOnClick = false) {
+        if (!inputEl || !resultsEl) return;
         let debounceTimer;
-        
-        navSearchInput.addEventListener('input', (e) => {
+
+        inputEl.addEventListener('input', (e) => {
             clearTimeout(debounceTimer);
             const query = e.target.value.trim();
-            
+
             if (query.length === 0) {
-                navSearchResults.classList.remove('active');
-                navSearchResults.innerHTML = '';
+                resultsEl.classList.remove('active');
+                resultsEl.innerHTML = '';
                 return;
             }
-            
+
             debounceTimer = setTimeout(() => {
                 fetch(`${_baseUrl}/api/search?q=${encodeURIComponent(query)}`)
                     .then(res => res.json())
                     .then(data => {
-                        navSearchResults.innerHTML = '';
-                        navSearchResults.classList.add('active');
-                        
+                        resultsEl.innerHTML = '';
+                        resultsEl.classList.add('active');
+
                         let total = (data.projects?.length || 0) + (data.posts?.length || 0) + (data.others?.length || 0);
-                        
+
                         if (total === 0) {
-                            navSearchResults.innerHTML = '<div class="search-no-results">Không tìm thấy kết quả.</div>';
+                            const noRes = document.documentElement.lang === 'en' ? 'No results found.' : 'Không tìm thấy kết quả.';
+                            resultsEl.innerHTML = `<div class="search-no-results">${noRes}</div>`;
                             return;
                         }
-                        
+
+                        const isEn = document.documentElement.lang === 'en';
                         const renderItem = (item) => {
                             let typeLabel = '';
-                            if (item.type === 'project') typeLabel = 'Dự án';
-                            else if (item.type === 'post') typeLabel = 'Bài viết';
-                            else if (item.type === 'section') typeLabel = 'Mục trang';
-                            else if (item.type === 'skill') typeLabel = 'Kỹ năng';
-                            else if (item.type === 'experience') typeLabel = 'Kinh nghiệm';
-                            
+                            if (item.type === 'project') typeLabel = isEn ? 'Project' : 'Dự án';
+                            else if (item.type === 'post') typeLabel = isEn ? 'Post' : 'Bài viết';
+                            else if (item.type === 'section') typeLabel = isEn ? 'Section' : 'Mục trang';
+                            else if (item.type === 'skill') typeLabel = isEn ? 'Skill' : 'Kỹ năng';
+                            else if (item.type === 'experience') typeLabel = isEn ? 'Experience' : 'Kinh nghiệm';
+
                             let rawUrl = String(item.url || '#');
                             let url = /^(https?:\/\/|\/|#)/i.test(rawUrl) ? escHtml(rawUrl) : '#';
 
@@ -344,7 +363,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </a>
                             `;
                         };
-                        
+
                         let html = '';
                         if (data.others?.length) {
                             data.others.forEach(p => { html += renderItem(p); });
@@ -355,28 +374,38 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (data.posts?.length) {
                             data.posts.forEach(p => { html += renderItem(p); });
                         }
-                        
-                        navSearchResults.innerHTML = html;
+
+                        resultsEl.innerHTML = html;
                     })
                     .catch(err => console.error('Search error:', err));
             }, 300);
         });
-        
-        // Hide when clicking outside or clicking on a result
+
         document.addEventListener('click', (e) => {
-            if (!navSearchInput.contains(e.target) && !navSearchResults.contains(e.target)) {
-                navSearchResults.classList.remove('active');
+            if (!inputEl.contains(e.target) && !resultsEl.contains(e.target)) {
+                resultsEl.classList.remove('active');
             } else if (e.target.closest('.search-result-item')) {
-                navSearchResults.classList.remove('active');
+                resultsEl.classList.remove('active');
+                if (closeMenuOnClick) setMobileMenu(false);
             }
         });
-        
-        // Show again when focused if there's text
-        navSearchInput.addEventListener('focus', () => {
-            if (navSearchInput.value.trim().length > 0 && navSearchResults.innerHTML !== '') {
-                navSearchResults.classList.add('active');
+
+        inputEl.addEventListener('focus', () => {
+            if (inputEl.value.trim().length > 0 && resultsEl.innerHTML !== '') {
+                resultsEl.classList.add('active');
             }
         });
     }
+
+    setupGlobalSearch(
+        document.getElementById('nav-search-input'),
+        document.getElementById('nav-search-results'),
+        false
+    );
+    setupGlobalSearch(
+        document.getElementById('mobile-search-input'),
+        document.getElementById('mobile-search-results'),
+        true
+    );
 
 });

@@ -3,8 +3,8 @@ $l = $lang;
 $experiences = $profile['experiences'][$l] ?? [];
 ?>
 
-<main style="padding-top: 100px; min-height: 80vh;">
-    <div class="container" style="max-width: 900px; padding-bottom: 80px;">
+<main class="page-main">
+    <div class="container page-container-narrow">
 
         <!-- CV Header -->
         <div class="cv-header reveal">

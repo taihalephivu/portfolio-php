@@ -13,7 +13,7 @@
     <meta name="description" content="Portfolio cá nhân của Hưng – Software Engineer & UI/UX Designer. Dự án, bài viết và thông tin liên hệ.">
     <meta property="og:title" content="hungtech Portfolio">
     <meta property="og:description" content="Software Engineer & UI/UX Designer">
-    <meta name="theme-color" content="#1E40AF">
+    <meta name="theme-color" content="#121212">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
@@ -32,6 +32,15 @@
 
             <!-- Nav Links -->
             <ul class="nav-links" id="nav-links">
+                <li class="mobile-nav-search">
+                    <div class="search-box mobile-search-box">
+                        <span class="search-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        </span>
+                        <input type="search" id="mobile-search-input" placeholder="<?php echo htmlspecialchars($t['search_ph'] ?? 'Search...'); ?>" autocomplete="off">
+                    </div>
+                    <div id="mobile-search-results" class="mobile-search-results"></div>
+                </li>
                 <li><a href="<?php echo $base; ?>/#hero"       id="nav-home"><?php echo $t['nav_home']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/projects"    id="nav-projects"><?php echo $t['nav_projects']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/blog"        id="nav-blog"><?php echo $t['nav_blog']; ?></a></li>
@@ -66,7 +75,7 @@
                 </div>
 
                 <!-- Mobile hamburger -->
-                <button class="hamburger" id="hamburger" aria-label="Menu">
+                <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -74,3 +83,4 @@
             </div>
         </div>
     </nav>
+    <div class="nav-backdrop" id="nav-backdrop"></div>

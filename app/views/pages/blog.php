@@ -1,7 +1,7 @@
 <?php $l = $lang; ?>
 
-<main style="padding-top: 100px; min-height: 80vh;">
-    <div class="container" style="padding-bottom: 80px;">
+<main class="page-main">
+    <div class="container page-container">
 
         <div class="section-header reveal" style="margin-bottom: 50px; text-align: center;">
             <h1 class="section-title"><?php echo $t['blog_title']; ?></h1>
