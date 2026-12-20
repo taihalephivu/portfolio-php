@@ -79,14 +79,19 @@
    RESET & BASE
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; font-size: 16px; }
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+    scrollbar-gutter: stable;
+    background: var(--bg);
+}
 
 body {
     font-family: 'Inter', system-ui, sans-serif;
     background: var(--bg);
     color: var(--text);
     line-height: 1.7;
-    overflow-x: hidden;
+    overflow-x: clip;
     transition: background 0.3s ease, color 0.3s ease;
 }
 

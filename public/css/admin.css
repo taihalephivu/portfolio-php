@@ -66,6 +66,11 @@
     border-radius: 0 !important;
 }
 
+html {
+    scrollbar-gutter: stable;
+    background: var(--adm-bg);
+}
+
 body.admin-body {
     background: var(--adm-bg);
     color: var(--adm-text);
@@ -1111,7 +1116,7 @@ a.admin-btn-danger:hover,
 .admin-chat-shell {
     display: grid;
     grid-template-columns: 310px minmax(0, 1fr);
-    height: calc(100vh - 67px);
+    height: calc(100vh - 76px);
     background: var(--adm-bg);
 }
 
