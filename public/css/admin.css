@@ -1113,10 +1113,24 @@ a.admin-btn-danger:hover,
 .exp-type-badge.work { background: var(--adm-primary); color: var(--adm-primary-fg); border-color: var(--adm-primary); }
 
 /* ── Chat Workspace ─────────────────────────────────────────── */
+@media (min-width: 901px) {
+    .admin-layout:has(.admin-chat-shell),
+    .admin-main:has(.admin-chat-shell) {
+        height: 100vh;
+        overflow: hidden;
+    }
+    .admin-main:has(.admin-chat-shell) .admin-topbar {
+        position: static;
+        flex-shrink: 0;
+    }
+}
+
 .admin-chat-shell {
     display: grid;
     grid-template-columns: 310px minmax(0, 1fr);
-    height: calc(100vh - 76px);
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
     background: var(--adm-bg);
 }
 
@@ -1136,6 +1150,7 @@ a.admin-btn-danger:hover,
 .admin-chat-list {
     flex: 1;
     overflow-y: auto;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
 }
@@ -1210,6 +1225,7 @@ a.admin-btn-danger:hover,
 .admin-chat-messages {
     flex: 1;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 22px;
     display: flex;
     flex-direction: column;
