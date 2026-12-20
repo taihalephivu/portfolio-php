@@ -1043,25 +1043,6 @@ section { padding: 100px 0; scroll-margin-top: 70px; }
     text-decoration: underline;
 }
 
-.footer-inline-action {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 7px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-2);
-    background: transparent;
-    border: 1px solid var(--border);
-    transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-.footer-inline-action:hover,
-.footer-inline-action.copied {
-    background: var(--primary);
-    color: var(--bg);
-    border-color: var(--primary);
-}
-
 .footer-links {
     display: flex;
     flex-direction: column;

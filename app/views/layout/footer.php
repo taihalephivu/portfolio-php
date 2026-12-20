@@ -55,25 +55,13 @@ if (!empty($footerSocial['telegram'])) $footerChannels[] = ['id' => 'telegram', 
                             <?php echo $isVI ? 'Sẵn sàng hợp tác' : 'Available for work'; ?>
                         </span>
                     </div>
+                    <?php if ($footerEmail !== ''): ?>
                     <div class="footer-contact-row">
-                        <?php if ($footerEmail !== ''): ?>
                         <a href="mailto:<?php echo htmlspecialchars($footerEmail); ?>" class="footer-email-link" id="contact-email-link">
                             <?php echo htmlspecialchars($footerEmail); ?>
                         </a>
-                        <button type="button" class="footer-inline-action" id="contact-copy-btn"
-                                data-email="<?php echo htmlspecialchars($footerEmail); ?>"
-                                data-copied="<?php echo $isVI ? 'Đã chép' : 'Copied'; ?>"
-                                title="<?php echo $isVI ? 'Sao chép email' : 'Copy email'; ?>">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                            <span><?php echo $isVI ? 'Chép' : 'Copy'; ?></span>
-                        </button>
-                        <span class="footer-sep" aria-hidden="true">·</span>
-                        <?php endif; ?>
-                        <button type="button" class="footer-inline-action" onclick="document.getElementById('chat-toggle')?.click();">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            <span><?php echo $isVI ? 'Nhắn tin' : 'Live chat'; ?></span>
-                        </button>
                     </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Right: Inline Nav & Social -->
@@ -118,37 +106,6 @@ if (!empty($footerSocial['telegram'])) $footerChannels[] = ['id' => 'telegram', 
         </div>
     </footer>
 
-    <script>
-    (function() {
-        const copyBtn = document.getElementById('contact-copy-btn');
-        if (!copyBtn) return;
-        copyBtn.addEventListener('click', () => {
-            const email = copyBtn.dataset.email || '';
-            if (!email) return;
-            const label = copyBtn.querySelector('span');
-            const orig  = label ? label.textContent : '';
-            const done  = () => {
-                if (label) label.textContent = copyBtn.dataset.copied || 'Copied';
-                copyBtn.classList.add('copied');
-                setTimeout(() => {
-                    if (label) label.textContent = orig;
-                    copyBtn.classList.remove('copied');
-                }, 1800);
-            };
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(email).then(done).catch(() => {});
-            } else {
-                const ta = document.createElement('textarea');
-                ta.value = email;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                ta.remove();
-                done();
-            }
-        });
-    })();
-    </script>
     <script src="<?php echo $this->asset('public/js/script.js'); ?>" defer></script>
 </body>
 </html>
