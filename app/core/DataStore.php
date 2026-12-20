@@ -268,6 +268,44 @@ class DataStore
         }
     }
 
+    public static function deleteChatMessage(int $id): bool
+    {
+        return self::deleteRow('chat', $id);
+    }
+
+    public static function deleteChatSession(string $clientId): bool
+    {
+        self::init();
+        try {
+            $stmt = self::$pdo->query("SELECT id, data FROM chat");
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $idsToDelete = [];
+            foreach ($rows as $row) {
+                $item = json_decode($row['data'], true);
+                $cid  = is_array($item) ? ($item['client_id'] ?? 'unknown') : 'unknown';
+                if ($cid === $clientId) {
+                    $idsToDelete[] = (int)$row['id'];
+                }
+            }
+            if (empty($idsToDelete)) {
+                return true;
+            }
+            self::$pdo->beginTransaction();
+            $del = self::$pdo->prepare("DELETE FROM chat WHERE id = ?");
+            foreach ($idsToDelete as $id) {
+                $del->execute([$id]);
+            }
+            self::$pdo->commit();
+            return true;
+        } catch (Exception $e) {
+            if (self::$pdo->inTransaction()) {
+                self::$pdo->rollBack();
+            }
+            self::logError('deleteChatSession', $e);
+            return false;
+        }
+    }
+
     // ── Admin auth ────────────────────────────────────────────────────────────
     public static function getAdmin(): array
     {

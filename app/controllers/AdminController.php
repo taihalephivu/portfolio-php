@@ -48,6 +48,8 @@ class AdminController extends BaseController
             (bool)preg_match('#^/posts/(\d+)/delete$#', $path, $m) => $this->deletePost((int)$m[1]),
             $path === '/profile'                => $this->profileForm(),
             $path === '/chat'                   => $this->chat(),
+            $path === '/chat/delete-session'    => $this->deleteChatSession(),
+            (bool)preg_match('#^/chat/message/(\d+)/delete$#', $path, $m) => $this->deleteChatMessage((int)$m[1]),
             $path === '/projects'               => $this->projectsList(),
             $path === '/projects/new'           => $this->projectForm(null),
             (bool)preg_match('#^/projects/(\d+)/edit$#', $path, $m) => $this->projectForm((int)$m[1]),
@@ -262,6 +264,33 @@ class AdminController extends BaseController
         $activeMessages = $activeClient && isset($sessions[$activeClient]) ? $sessions[$activeClient]['messages'] : [];
 
         $this->render('admin/layout', ['content' => 'admin/chat', 'sessions' => $sessions, 'activeClient' => $activeClient, 'messages' => $activeMessages]);
+    }
+
+    private function deleteChatSession(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::verifyCsrf()) {
+            http_response_code(403);
+            $this->redirect('admin/chat');
+        }
+        $clientId = trim($_POST['client_id'] ?? '');
+        if ($clientId !== '') {
+            DataStore::deleteChatSession($clientId);
+        }
+        $this->redirect('admin/chat');
+    }
+
+    private function deleteChatMessage(int $id): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::verifyCsrf()) {
+            http_response_code(403);
+            $this->redirect('admin/chat');
+        }
+        $clientId = trim($_POST['client_id'] ?? '');
+        DataStore::deleteChatMessage($id);
+        if ($clientId !== '') {
+            $this->redirect('admin/chat?client_id=' . urlencode($clientId));
+        }
+        $this->redirect('admin/chat');
     }
 
     // ─── Projects ─────────────────────────────────────────────────────────────

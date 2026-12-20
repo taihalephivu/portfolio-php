@@ -48,21 +48,43 @@ $activeSession = ($activeClient && isset($sessions[$activeClient])) ? $sessions[
     <div class="admin-chat-panel">
         <?php if ($activeSession): ?>
             <div class="admin-chat-panel-head">
-                <div style="display:flex; align-items:center; gap:12px;">
+                <div style="display:flex; align-items:center; gap:12px; min-width:0;">
                     <div class="admin-avatar"><?php echo htmlspecialchars(strtoupper(mb_substr($activeSession['name'] ?: 'V', 0, 1, 'UTF-8'))); ?></div>
-                    <div>
+                    <div style="min-width:0;">
                         <div style="font-weight:700; font-size:0.95rem; color:var(--adm-text);"><?php echo htmlspecialchars($activeSession['name']); ?></div>
                         <div style="font-size:0.75rem; color:var(--adm-text-3);">ID: <?php echo htmlspecialchars($activeClient); ?> · <?php echo count($messages) . ' ' . ($isVI ? 'tin nhắn' : 'messages'); ?></div>
                     </div>
                 </div>
+                <form method="POST" action="<?php echo $base; ?>/admin/chat/delete-session"
+                      onsubmit="return confirm('<?php echo $isVI ? 'Xác nhận xóa toàn bộ đoạn chat này?' : 'Delete this entire conversation?'; ?>')"
+                      style="margin:0;">
+                    <?php echo Auth::csrfField(); ?>
+                    <input type="hidden" name="client_id" value="<?php echo htmlspecialchars($activeClient); ?>">
+                    <button type="submit" class="admin-btn admin-btn-danger admin-btn-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                        <span><?php echo $isVI ? 'Xóa đoạn chat' : 'Delete chat'; ?></span>
+                    </button>
+                </form>
             </div>
 
             <div class="admin-chat-messages" id="admin-chat-msgs">
                 <?php foreach ($messages as $msg):
                     $isAdmin = (bool)($msg['is_admin'] ?? false);
+                    $msgId   = (int)($msg['id'] ?? 0);
                 ?>
                 <div class="admin-chat-msg <?php echo $isAdmin ? 'admin' : 'visitor'; ?>">
-                    <span class="admin-chat-msg-meta"><?php echo htmlspecialchars($msg['name'] ?? ''); ?> · <?php echo htmlspecialchars($msg['time'] ?? ''); ?></span>
+                    <div class="admin-chat-msg-top">
+                        <span class="admin-chat-msg-meta"><?php echo htmlspecialchars($msg['name'] ?? ''); ?> · <?php echo htmlspecialchars($msg['time'] ?? ''); ?></span>
+                        <?php if ($msgId > 0): ?>
+                        <form method="POST" action="<?php echo $base; ?>/admin/chat/message/<?php echo $msgId; ?>/delete"
+                              onsubmit="return confirm('<?php echo $isVI ? 'Xóa tin nhắn này?' : 'Delete this message?'; ?>')"
+                              style="display:inline; margin:0;">
+                            <?php echo Auth::csrfField(); ?>
+                            <input type="hidden" name="client_id" value="<?php echo htmlspecialchars($activeClient); ?>">
+                            <button type="submit" class="admin-chat-msg-del" title="<?php echo $isVI ? 'Xóa tin nhắn' : 'Delete message'; ?>" aria-label="<?php echo $isVI ? 'Xóa tin nhắn' : 'Delete message'; ?>">×</button>
+                        </form>
+                        <?php endif; ?>
+                    </div>
                     <div class="admin-chat-bubble"><?php echo nl2br(htmlspecialchars($msg['message'] ?? '')); ?></div>
                 </div>
                 <?php endforeach; ?>

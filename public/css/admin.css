@@ -1221,10 +1221,39 @@ a.admin-btn-danger:hover,
 .admin-chat-msg.admin { align-self: flex-end; align-items: flex-end; }
 .admin-chat-msg.visitor { align-self: flex-start; align-items: flex-start; }
 
+.admin-chat-msg-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .admin-chat-msg-meta {
     font-size: 0.71rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     color: var(--adm-text-3);
+}
+
+.admin-chat-msg-del {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--adm-text-3);
+    font-size: 0.9rem;
+    line-height: 1;
+    padding: 0 4px;
+    cursor: pointer;
+    opacity: 0.45;
+    transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.admin-chat-msg:hover .admin-chat-msg-del,
+.admin-chat-msg-del:focus {
+    opacity: 1;
+}
+
+.admin-chat-msg-del:hover {
+    color: var(--adm-err-fg);
+    border-color: var(--adm-err-bd);
+    background: var(--adm-err-bg);
 }
 
 .admin-chat-bubble {
