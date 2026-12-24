@@ -550,20 +550,26 @@ class AdminController extends BaseController
                     ? $tg['bot_token']
                     : $inputToken;
 
-                $updated = [
-                    'bot_token'        => $botToken,
-                    'chat_id'          => trim($_POST['chat_id'] ?? ''),
-                    'cover_thread_id'  => max(0, (int)($_POST['cover_thread_id']  ?? 0)),
-                    'file_thread_id'   => max(0, (int)($_POST['file_thread_id']   ?? 0)),
-                    'backup_thread_id' => max(0, (int)($_POST['backup_thread_id'] ?? 0)),
-                    'auto_backup'      => isset($_POST['auto_backup']),
-                ];
-
-                if (DataStore::saveTelegramConfig($updated)) {
-                    $tg      = DataStore::getTelegramConfig();
-                    $success = $this->lang === 'vi' ? 'Đã lưu cấu hình Telegram Cloud!' : 'Telegram Cloud settings saved!';
+                $rawApiBase = rtrim(trim($_POST['api_base_url'] ?? ''), '/');
+                if ($rawApiBase !== '' && !preg_match('#^https://[a-zA-Z0-9.\-:]+(?:/[a-zA-Z0-9._\-/]*)?$#', $rawApiBase)) {
+                    $error = 'API Base URL phải bắt đầu bằng https:// hợp lệ.';
                 } else {
-                    $error = $this->lang === 'vi' ? 'Không thể lưu cấu hình.' : 'Failed to save settings.';
+                    $updated = [
+                        'bot_token'        => $botToken,
+                        'api_base_url'     => $rawApiBase,
+                        'chat_id'          => trim($_POST['chat_id'] ?? ''),
+                        'cover_thread_id'  => max(0, (int)($_POST['cover_thread_id']  ?? 0)),
+                        'file_thread_id'   => max(0, (int)($_POST['file_thread_id']   ?? 0)),
+                        'backup_thread_id' => max(0, (int)($_POST['backup_thread_id'] ?? 0)),
+                        'auto_backup'      => isset($_POST['auto_backup']),
+                    ];
+
+                    if (DataStore::saveTelegramConfig($updated)) {
+                        $tg      = DataStore::getTelegramConfig();
+                        $success = $this->lang === 'vi' ? 'Đã lưu cấu hình Telegram Cloud!' : 'Telegram Cloud settings saved!';
+                    } else {
+                        $error = $this->lang === 'vi' ? 'Không thể lưu cấu hình.' : 'Failed to save settings.';
+                    }
                 }
             }
         }
@@ -599,8 +605,9 @@ class AdminController extends BaseController
         if ($token === '') {
             $token = (string)(DataStore::getTelegramConfig()['bot_token'] ?? '');
         }
+        $customBase = trim((string)($body['api_base_url'] ?? ''));
         try {
-            $res = TelegramStorage::discoverChatsAndTopics($token);
+            $res = TelegramStorage::discoverChatsAndTopics($token, $customBase !== '' ? $customBase : null);
             $this->json(['ok' => true, 'data' => $res]);
         } catch (Throwable $e) {
             $this->json(['ok' => false, 'error' => $e->getMessage()], 400);

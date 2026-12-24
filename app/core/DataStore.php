@@ -421,6 +421,7 @@ class DataStore
         $cfg = self::read('telegram');
         return array_merge([
             'bot_token'        => '',
+            'api_base_url'     => '',
             'chat_id'          => '',
             'cover_thread_id'  => 0,
             'file_thread_id'   => 0,

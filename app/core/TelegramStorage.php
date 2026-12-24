@@ -40,10 +40,39 @@ class TelegramStorage
         return $dir;
     }
 
+    /** Fallback Telegram Bot API DC IPs in case primary DNS/route drops SYN packets */
+    private const TELEGRAM_FALLBACK_IPS = [
+        null,              // Attempt 1: normal system DNS
+        '149.154.166.110', // Attempt 2: Telegram API Amsterdam/Europe edge
+        '149.154.167.220', // Attempt 3: Telegram API primary DC
+    ];
+
+    public static function apiBaseUrl(?array $cfg = null): string
+    {
+        $cfg  = $cfg ?? DataStore::getTelegramConfig();
+        $base = rtrim(trim((string)($cfg['api_base_url'] ?? '')), '/');
+        if ($base !== '' && preg_match('#^https://[a-zA-Z0-9.\-:]+(?:/[a-zA-Z0-9._\-/]*)?$#', $base)) {
+            return $base;
+        }
+        return 'https://api.telegram.org';
+    }
+
+    private static function applyResolveFallback(array &$curlOpts, string $baseUrl, int $attempt): void
+    {
+        if (!str_starts_with($baseUrl, 'https://api.telegram.org')) {
+            return;
+        }
+        $ip = self::TELEGRAM_FALLBACK_IPS[($attempt - 1) % count(self::TELEGRAM_FALLBACK_IPS)] ?? null;
+        if ($ip !== null) {
+            $curlOpts[CURLOPT_RESOLVE] = ["api.telegram.org:443:{$ip}"];
+        }
+    }
+
     /**
-     * Low-level Telegram Bot API request with automatic 429 FloodWait handling.
+     * Low-level Telegram Bot API request with fast connect retry (Wi-Fi/ISP SYN drop resilient)
+     * and automatic 429 FloodWait handling.
      */
-    public static function apiRequest(string $botToken, string $method, array $params = [], int $timeout = 120): array
+    public static function apiRequest(string $botToken, string $method, array $params = [], int $timeout = 120, ?string $customBaseUrl = null): array
     {
         self::releaseSessionLock();
         $botToken = trim($botToken);
@@ -51,27 +80,39 @@ class TelegramStorage
             throw new RuntimeException('Chưa cấu hình Telegram Bot Token.');
         }
 
-        $url = "https://api.telegram.org/bot{$botToken}/{$method}";
+        $baseUrl  = $customBaseUrl !== null && trim($customBaseUrl) !== ''
+            ? rtrim(trim($customBaseUrl), '/')
+            : self::apiBaseUrl();
+        $url      = "{$baseUrl}/bot{$botToken}/{$method}";
         $attempts = 0;
 
         while (true) {
             $attempts++;
             $ch = curl_init($url);
-            curl_setopt_array($ch, [
+            $opts = [
                 CURLOPT_POST           => true,
-                CURLOPT_POSTFIELDS     => $params,
+                CURLOPT_POSTFIELDS     => empty($params) ? '' : $params,
                 CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_CONNECTTIMEOUT => 15,
+                CURLOPT_CONNECTTIMEOUT => 5,
                 CURLOPT_TIMEOUT        => $timeout,
                 CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
-            ]);
+                CURLOPT_HTTPHEADER     => ['Expect:'],
+            ];
+            self::applyResolveFallback($opts, $baseUrl, $attempts);
+            curl_setopt_array($ch, $opts);
 
-            $raw  = curl_exec($ch);
-            $err  = curl_error($ch);
-            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $raw   = curl_exec($ch);
+            $errno = curl_errno($ch);
+            $err   = curl_error($ch);
+            $code  = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
 
             if ($raw === false) {
+                // Retry up to 3 times on transient DNS / TCP connect / SSL handshake timeout
+                if (in_array($errno, [6, 7, 28, 35, 52, 56], true) && $attempts < 3) {
+                    usleep(350000);
+                    continue;
+                }
                 $safeErr = str_replace($botToken, '[REDACTED]', $err);
                 throw new RuntimeException('Lỗi kết nối Telegram API: ' . $safeErr);
             }
@@ -101,13 +142,13 @@ class TelegramStorage
     /**
      * Verify bot token and inspect recent updates to discover Group chat_id and Forum Topics.
      */
-    public static function discoverChatsAndTopics(string $botToken): array
+    public static function discoverChatsAndTopics(string $botToken, ?string $customBaseUrl = null): array
     {
-        $me = self::apiRequest($botToken, 'getMe', [], 20);
+        $me = self::apiRequest($botToken, 'getMe', [], 20, $customBaseUrl);
         $updates = self::apiRequest($botToken, 'getUpdates', [
             'limit'           => 100,
             'allowed_updates' => json_encode(['message', 'channel_post']),
-        ], 20);
+        ], 20, $customBaseUrl);
 
         $chats = [];
         foreach ($updates as $upd) {
@@ -577,21 +618,32 @@ class TelegramStorage
         }
 
         $dlUrl = self::resolveTelegramFileUrl($cfg['bot_token'], $file['chunks'][0]['file_id']);
+        $baseUrl = self::apiBaseUrl($cfg);
         $tmp   = tempnam(sys_get_temp_dir(), 'cov_');
         try {
-            $fp = fopen($tmp, 'wb');
-            $ch = curl_init($dlUrl);
-            curl_setopt_array($ch, [
-                CURLOPT_FILE           => $fp,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_CONNECTTIMEOUT => 15,
-                CURLOPT_TIMEOUT        => 60,
-                CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
-            ]);
-            $ok   = curl_exec($ch);
-            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
-            fclose($fp);
+            $ok   = false;
+            $code = 0;
+            for ($attempt = 1; $attempt <= 3; $attempt++) {
+                $fp = fopen($tmp, 'wb');
+                $ch = curl_init($dlUrl);
+                $opts = [
+                    CURLOPT_FILE           => $fp,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_CONNECTTIMEOUT => 5,
+                    CURLOPT_TIMEOUT        => 60,
+                    CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
+                ];
+                self::applyResolveFallback($opts, $baseUrl, $attempt);
+                curl_setopt_array($ch, $opts);
+                $ok   = curl_exec($ch);
+                $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                curl_close($ch);
+                fclose($fp);
+                if ($ok && $code === 200 && filesize($tmp) > 0) {
+                    break;
+                }
+                usleep(300000);
+            }
 
             if (!$ok || $code !== 200 || filesize($tmp) <= 0) {
                 http_response_code(502);
@@ -672,47 +724,61 @@ class TelegramStorage
 
     private static function streamSingleUrl(string $url): bool
     {
-        $statusCode = 0;
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_CONNECTTIMEOUT => 15,
-            CURLOPT_TIMEOUT        => 300,
-            CURLOPT_BUFFERSIZE     => 65536,
-            CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
-            CURLOPT_HEADERFUNCTION => function ($ch, string $headerLine) use (&$statusCode): int {
-                if (preg_match('#^HTTP/\S+\s+(\d{3})#', $headerLine, $m)) {
-                    $statusCode = (int)$m[1];
-                }
-                return strlen($headerLine);
-            },
-            CURLOPT_WRITEFUNCTION  => function ($ch, string $data) use (&$statusCode): int {
-                if ($statusCode >= 400) {
-                    return 0;
-                }
-                if (connection_aborted()) {
-                    return 0;
-                }
-                echo $data;
-                flush();
-                return strlen($data);
-            },
-        ]);
-        $ok = curl_exec($ch);
-        curl_close($ch);
-        return $ok !== false && $statusCode === 200;
+        $baseUrl = self::apiBaseUrl();
+        for ($attempt = 1; $attempt <= 3; $attempt++) {
+            $statusCode   = 0;
+            $bytesWritten = 0;
+            $ch = curl_init($url);
+            $opts = [
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_CONNECTTIMEOUT => 5,
+                CURLOPT_TIMEOUT        => 300,
+                CURLOPT_BUFFERSIZE     => 65536,
+                CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4,
+                CURLOPT_HEADERFUNCTION => function ($ch, string $headerLine) use (&$statusCode): int {
+                    if (preg_match('#^HTTP/\S+\s+(\d{3})#', $headerLine, $m)) {
+                        $statusCode = (int)$m[1];
+                    }
+                    return strlen($headerLine);
+                },
+                CURLOPT_WRITEFUNCTION  => function ($ch, string $data) use (&$statusCode, &$bytesWritten): int {
+                    if ($statusCode >= 400 || connection_aborted()) {
+                        return 0;
+                    }
+                    echo $data;
+                    flush();
+                    $bytesWritten += strlen($data);
+                    return strlen($data);
+                },
+            ];
+            self::applyResolveFallback($opts, $baseUrl, $attempt);
+            curl_setopt_array($ch, $opts);
+            $ok = curl_exec($ch);
+            curl_close($ch);
+
+            if ($ok !== false && $statusCode === 200) {
+                return true;
+            }
+            // Only safe to retry this chunk if 0 payload bytes were flushed to client so far
+            if ($bytesWritten > 0 || connection_aborted()) {
+                return false;
+            }
+            usleep(300000);
+        }
+        return false;
     }
 
     private static function resolveTelegramFileUrl(string $botToken, string $telegramFileId): string
     {
-        $pdo = DataStore::pdo();
-        $now = time();
+        $pdo     = DataStore::pdo();
+        $now     = time();
+        $baseUrl = self::apiBaseUrl();
 
         $stmt = $pdo->prepare('SELECT file_path, expires_at FROM tg_path_cache WHERE file_id = ? LIMIT 1');
         $stmt->execute([$telegramFileId]);
         $cached = $stmt->fetch(PDO::FETCH_ASSOC);
         if ($cached && (int)$cached['expires_at'] > $now && $cached['file_path'] !== '') {
-            return "https://api.telegram.org/file/bot{$botToken}/" . ltrim($cached['file_path'], '/');
+            return "{$baseUrl}/file/bot{$botToken}/" . ltrim($cached['file_path'], '/');
         }
 
         $res = self::apiRequest($botToken, 'getFile', ['file_id' => $telegramFileId], 25);
@@ -724,7 +790,7 @@ class TelegramStorage
         $up = $pdo->prepare('INSERT OR REPLACE INTO tg_path_cache (file_id, file_path, expires_at) VALUES (?, ?, ?)');
         $up->execute([$telegramFileId, $filePath, $now + self::PATH_CACHE_TTL]);
 
-        return "https://api.telegram.org/file/bot{$botToken}/" . ltrim($filePath, '/');
+        return "{$baseUrl}/file/bot{$botToken}/" . ltrim($filePath, '/');
     }
 
     private static function invalidateCachedPath(string $telegramFileId): void

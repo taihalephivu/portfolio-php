@@ -67,6 +67,11 @@ $maskedTokenHint = $hasToken
                 <div id="discover-box" style="display:none; padding: 12px 14px; border: 1px solid var(--adm-border-strong); background: var(--adm-surface-2); margin-bottom: 16px; font-size: 0.84rem;"></div>
 
                 <div class="field">
+                    <label for="tg-api-base">Telegram API Base URL (Tùy chọn — dùng khi nhà mạng chặn api.telegram.org)</label>
+                    <input type="text" id="tg-api-base" name="api_base_url" value="<?php echo htmlspecialchars($tg['api_base_url'] ?? ''); ?>" placeholder="Để trống dùng mặc định https://api.telegram.org">
+                </div>
+
+                <div class="field">
                     <label for="tg-chat-id">Group / Channel Chat ID *</label>
                     <input type="text" id="tg-chat-id" name="chat_id" value="<?php echo htmlspecialchars($tg['chat_id'] ?? ''); ?>" required placeholder="-1001234567890">
                     <div class="admin-help">Supergroup bật Topics hoặc Private Channel luôn bắt đầu bằng <code>-100...</code></div>
@@ -158,6 +163,7 @@ $maskedTokenHint = $hasToken
     const discoverBtn = document.getElementById('discover-btn');
     const discoverBox = document.getElementById('discover-box');
     const tokenInput  = document.getElementById('tg-bot-token');
+    const apiBaseIn   = document.getElementById('tg-api-base');
     const chatInput   = document.getElementById('tg-chat-id');
     const actionMsg   = document.getElementById('tg-action-msg');
     const lastBkpLbl  = document.getElementById('last-backup-label');
@@ -187,7 +193,8 @@ $maskedTokenHint = $hasToken
         discoverBox.textContent = 'Đang kết nối Telegram API để dò Group & Topic...';
         try {
             const res = await callTgApi('/admin/telegram/discover', {
-                bot_token: tokenInput.value.trim()
+                bot_token: tokenInput.value.trim(),
+                api_base_url: apiBaseIn ? apiBaseIn.value.trim() : ''
             });
             const bot   = res.data.bot;
             const chats = res.data.chats || [];
