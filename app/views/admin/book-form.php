@@ -212,7 +212,7 @@ $tones = [
                 <div class="admin-card">
                     <div class="profile-section-title" style="margin-bottom: 10px;"><?php echo $isVI ? 'File sách đính kèm' : 'Attached Ebook File'; ?></div>
                     <p class="admin-help" style="margin-top:0; margin-bottom: 12px;">
-                        <?php echo $isVI ? 'Chọn file EPUB, PDF, MOBI, ZIP... Khi bấm "Lưu sách", hệ thống mới bắt đầu cắt mảnh 18 MB và tải lên Telegram.' : 'Select file now; uploaded in 18 MB chunks when you click Save Book.'; ?>
+                        <?php echo $isVI ? 'Chọn file EPUB, PDF, MOBI, ZIP... Khi bấm "Lưu sách", hệ thống tự cắt mảnh 8 MB và tải lên Telegram (ổn định qua Wi-Fi & Cloudflare).' : 'Select file now; uploaded in 8 MB chunks when you click Save Book.'; ?>
                     </p>
 
                     <div id="attached-file-box" style="padding: 10px 12px; border: 1px solid var(--adm-border); background: var(--adm-surface-2); margin-bottom: 12px; <?php echo empty($bookFile) ? 'display:none;' : ''; ?>">
@@ -597,7 +597,11 @@ $tones = [
 
                 updateWeightedUploadProgress(0, `Đang tải ảnh bìa (${pendingCoverFile.name})...`);
                 const covRes = await xhrPostFormData('/admin/telegram/upload-cover', fd, loaded => {
-                    updateWeightedUploadProgress(Math.min(coverBytes, loaded), `Đang tải ảnh bìa (${pendingCoverFile.name})...`);
+                    const phaseBytes = Math.min(coverBytes, loaded) * 0.45;
+                    const label = loaded >= coverBytes
+                        ? `Đang chuyển ảnh bìa sang Telegram...`
+                        : `Đang tải ảnh bìa (${pendingCoverFile.name})...`;
+                    updateWeightedUploadProgress(phaseBytes, label);
                 });
 
                 completedUploadBytes += coverBytes;
@@ -609,7 +613,7 @@ $tones = [
                 pendingCoverFile = null;
             }
 
-            // 3. Upload pending book file in 18 MB chunks (if user selected a new book file)
+            // 3. Upload pending book file in 8 MB chunks (if user selected a new book file)
             if (pendingBookFile) {
                 const file  = pendingBookFile;
                 const fpKey = fileFingerprint(file);
@@ -643,17 +647,21 @@ $tones = [
                         continue;
                     }
 
-                    const stepLbl = totalChunks > 1
-                        ? `Đang tải file sách lên Telegram (Mảnh ${i + 1}/${totalChunks})...`
-                        : `Đang tải file sách (${file.name}) lên Telegram...`;
+                    const sendLbl = totalChunks > 1
+                        ? `Đang gửi mảnh ${i + 1}/${totalChunks} lên máy chủ...`
+                        : `Đang gửi file sách (${file.name}) lên máy chủ...`;
+                    const tgLbl = totalChunks > 1
+                        ? `Đang chuyển mảnh ${i + 1}/${totalChunks} sang Telegram...`
+                        : `Đang chuyển file sách sang Telegram...`;
 
-                    updateWeightedUploadProgress(0, stepLbl);
+                    updateWeightedUploadProgress(0, sendLbl);
                     await uploadBookChunkWithRetry(activeToken, i, file.slice(start, end), loaded => {
-                        updateWeightedUploadProgress(loaded, stepLbl);
+                        const isSentToServer = loaded >= sliceSize;
+                        updateWeightedUploadProgress(loaded * 0.45, isSentToServer ? tgLbl : sendLbl);
                     });
 
                     completedUploadBytes += sliceSize;
-                    updateWeightedUploadProgress(0, stepLbl);
+                    updateWeightedUploadProgress(0, tgLbl);
                 }
 
                 setProgress(95, 'Đang xác nhận file sách trên Telegram...');

@@ -8,8 +8,8 @@ require_once __DIR__ . '/DataStore.php';
  */
 class TelegramStorage
 {
-    /** 18 MB per chunk – safely under Bot API's 20 MB getFile download limit */
-    public const CHUNK_SIZE = 18874368;
+    /** 8 MB per chunk – fast over home Wi-Fi, well under Nginx/Cloudflare timeouts & Bot API 20 MB limit */
+    public const CHUNK_SIZE = 8388608;
 
     /** Max local disk cache for book cover images (120 MB LRU) */
     public const COVER_CACHE_MAX_BYTES = 125829120;
