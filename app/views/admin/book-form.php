@@ -212,7 +212,7 @@ $tones = [
                 <div class="admin-card">
                     <div class="profile-section-title" style="margin-bottom: 10px;"><?php echo $isVI ? 'File sách đính kèm' : 'Attached Ebook File'; ?></div>
                     <p class="admin-help" style="margin-top:0; margin-bottom: 12px;">
-                        <?php echo $isVI ? 'Chọn file EPUB, PDF, MOBI, ZIP... Khi bấm "Lưu sách", hệ thống tự cắt mảnh 8 MB và tải lên Telegram (ổn định qua Wi-Fi & Cloudflare).' : 'Select file now; uploaded in 8 MB chunks when you click Save Book.'; ?>
+                        <?php echo $isVI ? 'Chọn file EPUB, PDF, MOBI, ZIP... Khi bấm "Lưu sách", hệ thống tự cắt mảnh 2 MB và tải lên Telegram (tránh timeout qua Wi-Fi & Cloudflare).' : 'Select file now; uploaded in 2 MB chunks when you click Save Book.'; ?>
                     </p>
 
                     <div id="attached-file-box" style="padding: 10px 12px; border: 1px solid var(--adm-border); background: var(--adm-surface-2); margin-bottom: 12px; <?php echo empty($bookFile) ? 'display:none;' : ''; ?>">
