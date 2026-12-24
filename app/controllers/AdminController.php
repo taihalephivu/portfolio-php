@@ -56,6 +56,7 @@ class AdminController extends BaseController
             (bool)preg_match('#^/projects/(\d+)/edit$#', $path, $m) => $this->projectForm((int)$m[1]),
             (bool)preg_match('#^/projects/(\d+)/delete$#', $path, $m) => $this->deleteProject((int)$m[1]),
             $path === '/books'                  => $this->booksList(),
+            $path === '/books/preflight'        => $this->bookPreflight(),
             $path === '/books/new'              => $this->bookForm(null),
             (bool)preg_match('#^/books/(\d+)/edit$#', $path, $m) => $this->bookForm((int)$m[1]),
             (bool)preg_match('#^/books/(\d+)/delete$#', $path, $m) => $this->deleteBook((int)$m[1]),
@@ -399,16 +400,54 @@ class AdminController extends BaseController
         ]);
     }
 
+    private function bookPreflight(): void
+    {
+        $body          = $this->requireJsonPost();
+        $id            = max(0, (int)($body['id'] ?? 0));
+        $title         = trim((string)($body['title'] ?? ''));
+        $slug          = trim((string)($body['slug'] ?? ''));
+        $needsTelegram = !empty($body['needs_telegram']);
+
+        if ($title === '' || $slug === '') {
+            $this->json([
+                'ok'    => false,
+                'error' => $this->lang === 'vi' ? 'Vui lòng điền Tên sách và Slug (URL).' : 'Please enter book title and slug.',
+            ], 400);
+        }
+
+        $dup = DataStore::getBookBySlug($slug);
+        if ($dup && (int)($dup['id'] ?? 0) !== $id) {
+            $this->json([
+                'ok'    => false,
+                'error' => $this->lang === 'vi' ? 'Slug này đã được dùng cho cuốn sách khác.' : 'This slug is already used by another book.',
+            ], 400);
+        }
+
+        if ($needsTelegram && !TelegramStorage::isConfigured()) {
+            $this->json([
+                'ok'    => false,
+                'error' => $this->lang === 'vi'
+                    ? 'Chưa cấu hình Bot Token & Group Chat ID trong mục Telegram Cloud nên chưa thể tải file lên.'
+                    : 'Telegram Cloud is not configured yet.',
+            ], 400);
+        }
+
+        $this->json(['ok' => true]);
+    }
+
     private function bookForm(?int $id): void
     {
         $book    = $id ? DataStore::getBookById($id) : null;
         $success = !empty($_GET['success'])
-            ? ($this->lang === 'vi' ? 'Đã lưu thông tin sách thành công!' : 'Book saved successfully!')
+            ? ($this->lang === 'vi' ? 'Lưu sách thành công!' : 'Book saved successfully!')
             : '';
         $error   = '';
+        $wantsJson = str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')
+            || strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!Auth::verifyCsrf()) {
+            $csrfToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? null);
+            if (!Auth::verifyCsrf($csrfToken)) {
                 $error = $this->lang === 'vi' ? 'Phiên làm việc không hợp lệ (CSRF).' : 'Invalid CSRF token.';
             } else {
                 $title        = trim($_POST['title']         ?? '');
@@ -472,19 +511,43 @@ class AdminController extends BaseController
                             if ($oldFileId > 0 && $oldFileId !== $bookFileId) {
                                 TelegramStorage::deleteStoredFile($oldFileId);
                             }
-                            $this->maybeAutoBackupSqlite('book-save');
 
+                            if ($wantsJson) {
+                                $msgText = $this->lang === 'vi' ? 'Lưu sách thành công!' : 'Book saved successfully!';
+                                http_response_code(200);
+                                header('Content-Type: application/json; charset=utf-8');
+                                echo json_encode([
+                                    'ok'       => true,
+                                    'id'       => $newBook['id'],
+                                    'slug'     => $newBook['slug'],
+                                    'edit_url' => $this->url('admin/books/' . $newBook['id'] . '/edit'),
+                                    'view_url' => $this->url('ebook/' . rawurlencode($newBook['slug'])) . ($published ? '' : '?preview=1'),
+                                    'message'  => $msgText,
+                                ], JSON_UNESCAPED_UNICODE);
+                                TelegramStorage::releaseSessionLock();
+                                if (function_exists('fastcgi_finish_request')) {
+                                    fastcgi_finish_request();
+                                }
+                                $this->maybeAutoBackupSqlite('book-save');
+                                exit;
+                            }
+
+                            $this->maybeAutoBackupSqlite('book-save');
                             if (!$id) {
                                 $this->redirect('admin/books/' . $newBook['id'] . '/edit?success=1');
                                 return;
                             }
                             $book    = DataStore::getBookById($targetId);
-                            $success = $this->lang === 'vi' ? 'Đã lưu thông tin sách thành công!' : 'Book saved successfully!';
+                            $success = $this->lang === 'vi' ? 'Lưu sách thành công!' : 'Book saved successfully!';
                         } else {
                             $error = $this->lang === 'vi' ? 'Lỗi khi lưu vào cơ sở dữ liệu.' : 'Database save error.';
                         }
                     }
                 }
+            }
+
+            if ($wantsJson && $error !== '') {
+                $this->json(['ok' => false, 'error' => $error], 400);
             }
         }
 
