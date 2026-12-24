@@ -1433,7 +1433,154 @@ a.admin-btn-danger:hover,
     .admin-form .form-grid,
     .profile-exp-item-grid,
     .skills-card-grid { grid-template-columns: 1fr; }
-    .admin-card { padding: 16px; }
+    .admin-card { padding: 14px; }
     .admin-login-box { padding: 26px 20px; }
     .admin-sticky-save { flex-direction: column; align-items: stretch; }
+    .admin-topbar { flex-direction: column; align-items: stretch; gap: 12px; }
+    .admin-topbar-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+    .admin-topbar-actions .admin-btn { flex: 1 1 auto; justify-content: center; min-height: 38px; }
+    .admin-form input[type="text"],
+    .admin-form input[type="number"],
+    .admin-form input[type="date"],
+    .admin-form input[type="password"],
+    .admin-form select,
+    .admin-form textarea,
+    .admin-search-input { font-size: 16px; }
+}
+
+/* ── Bookshelf & Telegram Responsive Grids ──────────────────── */
+.adm-grid-book-head {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 14px;
+}
+
+.adm-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.adm-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.adm-mobile-bottom-save {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .adm-mobile-bottom-save {
+        display: flex;
+        margin-top: 16px;
+    }
+    .adm-mobile-bottom-save .admin-btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 44px;
+        font-size: 0.92rem;
+    }
+}
+
+@media (max-width: 680px) {
+    .adm-grid-book-head,
+    .adm-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .admin-search-wrap {
+        width: 100%;
+        max-width: none;
+    }
+
+    .admin-filter-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .admin-filter-pills::-webkit-scrollbar { display: none; }
+    .admin-filter-pill { flex-shrink: 0; white-space: nowrap; min-height: 34px; }
+
+    /* Convert #books-table to zero-scroll mobile cards */
+    #books-table,
+    #books-table tbody {
+        display: block;
+        width: 100%;
+    }
+    #books-table thead {
+        display: none;
+    }
+    #books-table tbody tr[data-status] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 10px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--adm-border);
+    }
+    #books-table tbody tr[data-status]:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+    }
+    #books-table tbody tr[data-status] td {
+        display: block;
+        padding: 0;
+        border-bottom: none;
+    }
+    #books-table tbody tr[data-status] td.bk-col-book {
+        width: 100%;
+    }
+    #books-table tbody tr[data-status] td.bk-col-status {
+        font-size: 0.8rem;
+        color: var(--adm-text-2);
+    }
+    #books-table tbody tr[data-status] td.bk-col-actions {
+        width: 100%;
+        text-align: left !important;
+        padding-top: 4px;
+    }
+    #books-table tbody tr[data-status] .admin-actions {
+        justify-content: flex-start;
+        gap: 8px;
+    }
+    #books-table tbody tr[data-status] .admin-action-btn {
+        min-height: 34px;
+        padding: 6px 12px;
+    }
+    #books-table tbody tr[data-status] .admin-action-btn.edit {
+        flex: 1;
+        justify-content: center;
+    }
+    #books-table tbody tr:not([data-status]) {
+        display: block;
+    }
+    #books-table tbody tr:not([data-status]) td {
+        display: block;
+        width: 100%;
+    }
+}
+
+@media (max-width: 520px) {
+    .adm-grid-2 {
+        grid-template-columns: 1fr;
+    }
+    .admin-field-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .admin-field-row .admin-btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 38px;
+    }
 }

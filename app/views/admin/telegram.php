@@ -77,7 +77,7 @@ $maskedTokenHint = $hasToken
                     <div class="admin-help">Supergroup bật Topics hoặc Private Channel luôn bắt đầu bằng <code>-100...</code></div>
                 </div>
 
-                <div style="display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;">
+                <div class="adm-grid-3">
                     <div class="field">
                         <label for="tg-cover-thread">Topic ID: Ảnh bìa</label>
                         <input type="number" id="tg-cover-thread" name="cover_thread_id" min="0" value="<?php echo (int)($tg['cover_thread_id'] ?? 0) ?: ''; ?>" placeholder="0 (Mặc định)">

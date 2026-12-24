@@ -81,7 +81,7 @@ $statusMap  = [
                     <tr data-status="<?php echo htmlspecialchars($st); ?>"
                         data-pub="<?php echo $isPub ? 'pub' : 'draft'; ?>"
                         data-search="<?php echo htmlspecialchars($searchBlob); ?>">
-                        <td>
+                        <td class="bk-col-book">
                             <div class="admin-item-cell">
                                 <?php if ($coverUrl !== ''): ?>
                                     <img src="<?php echo htmlspecialchars($coverUrl); ?>" alt="" class="admin-thumb" loading="lazy">
@@ -101,17 +101,17 @@ $statusMap  = [
                                 </div>
                             </div>
                         </td>
-                        <td>
+                        <td class="bk-col-cat">
                             <?php if (!empty($b['category'])): ?>
                                 <span class="admin-badge tag"><?php echo htmlspecialchars($b['category']); ?></span>
                             <?php else: ?>
                                 <span style="color:var(--adm-text-3);">—</span>
                             <?php endif; ?>
                         </td>
-                        <td style="white-space:nowrap;">
+                        <td class="bk-col-status" style="white-space:nowrap;">
                             <?php echo htmlspecialchars($statusMap[$st] ?? $st); ?>
                         </td>
-                        <td style="white-space:nowrap; font-size:0.82rem;">
+                        <td class="bk-col-file" style="white-space:nowrap; font-size:0.82rem;">
                             <?php if ($tgFile): ?>
                                 <span class="admin-badge tag" title="<?php echo htmlspecialchars($tgFile['filename']); ?>">
                                     <?php echo htmlspecialchars(strtoupper(pathinfo($tgFile['filename'], PATHINFO_EXTENSION) ?: 'FILE')); ?>
@@ -121,12 +121,12 @@ $statusMap  = [
                                 <span style="color:var(--adm-text-3);">—</span>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td class="bk-col-pub">
                             <span class="admin-badge <?php echo $isPub ? 'pub' : 'draft'; ?>">
                                 <?php echo $isPub ? ($isVI ? 'Công khai' : 'Public') : ($isVI ? 'Nháp' : 'Draft'); ?>
                             </span>
                         </td>
-                        <td style="text-align:right; white-space:nowrap;">
+                        <td class="bk-col-actions" style="text-align:right; white-space:nowrap;">
                             <div class="admin-actions">
                                 <a href="<?php echo $base; ?>/admin/books/<?php echo (int)$b['id']; ?>/edit" class="admin-action-btn edit">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>

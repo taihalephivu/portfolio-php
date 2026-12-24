@@ -65,7 +65,7 @@ $tones = [
         <div class="admin-form-layout">
             <!-- Left: Main Content & Notes -->
             <div class="admin-card">
-                <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap: 14px;">
+                <div class="adm-grid-book-head">
                     <div class="field">
                         <label for="book-title"><?php echo $isVI ? 'Tên sách *' : 'Book Title *'; ?></label>
                         <input type="text" id="book-title" name="title" value="<?php echo htmlspecialchars($book['title'] ?? ''); ?>" required placeholder="Tư duy nhanh và chậm">
@@ -122,7 +122,7 @@ $tones = [
                         </div>
                     </div>
 
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="adm-grid-2">
                         <div class="field">
                             <label for="book-status"><?php echo $isVI ? 'Trạng thái đọc' : 'Status'; ?></label>
                             <select id="book-status" name="status">
@@ -154,7 +154,7 @@ $tones = [
                         </datalist>
                     </div>
 
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="adm-grid-2">
                         <div class="field" style="margin-bottom: 0;">
                             <label for="book-date"><?php echo $isVI ? 'Ngày đọc xong' : 'Finished Date'; ?></label>
                             <input type="date" id="book-date" name="finished_date" value="<?php echo htmlspecialchars($book['finished_date'] ?? date('Y-m-d')); ?>">
@@ -238,6 +238,13 @@ $tones = [
                 </div>
             </div>
         </div>
+
+        <div class="adm-mobile-bottom-save">
+            <button type="submit" class="admin-btn admin-btn-primary" id="save-book-btn-bottom">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span><?php echo $isVI ? 'Lưu sách' : 'Save Book'; ?></span>
+            </button>
+        </div>
     </form>
 </div>
 
@@ -285,11 +292,12 @@ $tones = [
     const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
     const initialContent = <?php echo json_encode($book['content'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
+    const isMobile = window.innerWidth <= 768;
     const editor = new toastui.Editor({
         el: document.querySelector('#book_editor'),
-        height: '420px',
+        height: isMobile ? '300px' : '420px',
         initialEditType: 'wysiwyg',
-        previewStyle: 'vertical',
+        previewStyle: isMobile ? 'tab' : 'vertical',
         theme: isDark ? 'dark' : 'default',
         initialValue: initialContent
     });
@@ -433,6 +441,7 @@ $tones = [
     // ── Unified Save Book Pipeline with Real-Time % Progress ──────────────────
     const form           = document.getElementById('book-editor-form');
     const saveBtn        = document.getElementById('save-book-btn');
+    const saveBtnBottom  = document.getElementById('save-book-btn-bottom');
     const overlay        = document.getElementById('save-overlay');
     const modalTitle     = document.getElementById('save-modal-title');
     const modalPct       = document.getElementById('save-modal-pct');
@@ -559,7 +568,8 @@ $tones = [
         savingActive   = true;
         abortRequested = false;
         activeToken    = '';
-        saveBtn.disabled = true;
+        if (saveBtn) saveBtn.disabled = true;
+        if (saveBtnBottom) saveBtnBottom.disabled = true;
 
         modalTitle.textContent = 'Đang lưu sách...';
         closeBtn.hidden  = true;
@@ -718,7 +728,8 @@ $tones = [
             errorAlert.style.display = '';
         } finally {
             savingActive = false;
-            saveBtn.disabled = false;
+            if (saveBtn) saveBtn.disabled = false;
+            if (saveBtnBottom) saveBtnBottom.disabled = false;
         }
     });
 
