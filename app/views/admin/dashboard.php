@@ -3,6 +3,8 @@ $isVI           = $lang === 'vi';
 $publishedCount = count(array_filter($posts, fn($p) => $p['published'] ?? false));
 $draftCount     = count($posts) - $publishedCount;
 $pinnedCount    = count(array_filter($projects, fn($p) => $p['pinned'] ?? false));
+$booksList      = $books ?? [];
+$pubBooksCount  = count(array_filter($booksList, fn($b) => $b['published'] ?? false));
 $skillsCount    = count($profile['skills'] ?? []);
 $expCount       = count($profile['experiences'][$lang] ?? $profile['experiences']['vi'] ?? []);
 
@@ -37,8 +39,8 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
         </span>
     </div>
     <div class="admin-topbar-actions">
-        <a href="<?php echo $base; ?>/admin/projects/new" class="admin-btn admin-btn-secondary">
-            + <?php echo $isVI ? 'Thêm dự án' : 'New Project'; ?>
+        <a href="<?php echo $base; ?>/admin/books/new" class="admin-btn admin-btn-secondary">
+            + <?php echo $isVI ? 'Thêm sách' : 'New Book'; ?>
         </a>
         <a href="<?php echo $base; ?>/admin/posts/new" class="admin-btn admin-btn-primary">
             + <?php echo $isVI ? 'Viết bài mới' : 'New Post'; ?>
@@ -75,16 +77,16 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
             </div>
         </a>
 
-        <a href="<?php echo $base; ?>/admin/profile" class="admin-stat-card">
+        <a href="<?php echo $base; ?>/admin/books" class="admin-stat-card">
             <div>
-                <div class="admin-stat-label"><?php echo htmlspecialchars($t['admin_profile']); ?></div>
-                <div class="admin-stat-num"><?php echo $skillsCount; ?></div>
+                <div class="admin-stat-label"><?php echo $isVI ? 'Tủ sách' : 'Bookshelf'; ?></div>
+                <div class="admin-stat-num"><?php echo count($booksList); ?></div>
                 <div class="admin-stat-sub">
-                    <?php echo ($isVI ? 'kỹ năng · ' : 'skills · ') . $expCount . ' ' . ($isVI ? 'kinh nghiệm' : 'experiences'); ?>
+                    <?php echo $pubBooksCount . ' ' . ($isVI ? 'công khai trên /ebook' : 'public on /ebook'); ?>
                 </div>
             </div>
             <div class="admin-stat-icon green">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </div>
         </a>
 

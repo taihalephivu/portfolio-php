@@ -18,9 +18,13 @@ if (BASE_PATH !== '' && str_starts_with($path, BASE_PATH)) {
 $path = '/' . ltrim($path, '/');
 $path = rtrim($path, '/') ?: '/';
 
-// ─── Session only where needed (/admin & /api/chat) ───────────────────────────
+// ─── Session only where needed (/admin, /api/chat, or admin draft preview) ──
 // Avoids sending Cache-Control: no-store + Set-Cookie on public pages
-if (str_starts_with($path, '/admin') || str_starts_with($path, '/api/chat')) {
+if (
+    str_starts_with($path, '/admin') ||
+    str_starts_with($path, '/api/chat') ||
+    (str_starts_with($path, '/ebook') && !empty($_GET['preview']))
+) {
     session_set_cookie_params([
         'path'     => BASE_PATH . '/',
         'httponly' => true,
@@ -33,9 +37,11 @@ if (str_starts_with($path, '/admin') || str_starts_with($path, '/api/chat')) {
 require_once __DIR__ . '/app/core/DataStore.php';
 require_once __DIR__ . '/app/core/Auth.php';
 require_once __DIR__ . '/app/core/Markdown.php';
+require_once __DIR__ . '/app/core/TelegramStorage.php';
 require_once __DIR__ . '/app/core/BaseController.php';
 require_once __DIR__ . '/app/controllers/PortfolioController.php';
 require_once __DIR__ . '/app/controllers/BlogController.php';
+require_once __DIR__ . '/app/controllers/EbookController.php';
 require_once __DIR__ . '/app/controllers/AdminController.php';
 require_once __DIR__ . '/app/controllers/ApiController.php';
 
@@ -73,7 +79,12 @@ if ($switchingLang) {
 
 if (str_starts_with($path, '/admin') || str_starts_with($path, '/api')) {
     header('X-Robots-Tag: noindex, nofollow');
-} elseif ($path !== '/robots.txt' && $path !== '/sitemap.xml') {
+} elseif (
+    $path !== '/robots.txt' &&
+    $path !== '/sitemap.xml' &&
+    !str_starts_with($path, '/ebook/media/') &&
+    !str_starts_with($path, '/ebook/download/')
+) {
     header($switchingLang
         ? 'Cache-Control: no-store'
         : 'Cache-Control: private, max-age=60');
@@ -100,6 +111,18 @@ elseif ($path === '/projects') {
 }
 elseif ($path === '/cv') {
     (new PortfolioController($lang))->cv();
+}
+elseif ($path === '/ebook') {
+    (new EbookController($lang))->index();
+}
+elseif (preg_match('#^/ebook/media/cover/(\d+)$#', $path, $m)) {
+    (new EbookController($lang))->cover((int)$m[1]);
+}
+elseif (preg_match('#^/ebook/download/([^/]+)$#', $path, $m)) {
+    (new EbookController($lang))->download($m[1]);
+}
+elseif (preg_match('#^/ebook/([^/]+)$#', $path, $m)) {
+    (new EbookController($lang))->show($m[1]);
 }
 
 elseif ($path === '/admin/login') {

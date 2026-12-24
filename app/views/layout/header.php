@@ -93,6 +93,7 @@ $ogLocale    = $lang === 'vi' ? 'vi_VN' : 'en_US';
                 <li><a href="<?php echo $base; ?>/#hero"       id="nav-home"><?php echo $t['nav_home']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/projects"    id="nav-projects"><?php echo $t['nav_projects']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/blog"        id="nav-blog"><?php echo $t['nav_blog']; ?></a></li>
+                <li><a href="<?php echo $base; ?>/ebook"       id="nav-ebook"><?php echo $t['nav_ebook']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/#about"      id="nav-about"><?php echo $t['nav_about']; ?></a></li>
                 <li><a href="<?php echo $base; ?>/cv"          id="nav-cv"><?php echo $t['nav_cv']; ?></a></li>
                 <li><a href="#contact"                     id="nav-contact"><?php echo $t['nav_contact']; ?></a></li>

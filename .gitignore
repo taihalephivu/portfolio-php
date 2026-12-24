@@ -3,6 +3,7 @@ data/database.sqlite
 data/database.sqlite-wal
 data/database.sqlite-shm
 data/error.log
+data/cover-cache/
 
 # OS / Editor files
 .DS_Store

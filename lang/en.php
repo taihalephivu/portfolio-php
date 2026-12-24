@@ -4,6 +4,7 @@ return [
     'nav_home'        => 'Home',
     'nav_projects'    => 'Projects',
     'nav_blog'        => 'Blog',
+    'nav_ebook'       => 'Bookshelf',
     'nav_about'       => 'About',
     'nav_contact'     => 'Contact',
     'nav_cv'          => 'CV Online',
@@ -56,6 +57,7 @@ return [
     'admin_profile'   => 'Profile',
     'admin_chat'      => 'Chat',
     'admin_projects'  => 'Projects',
+    'admin_books'     => 'Bookshelf',
     // Theme
     'theme_dark'      => 'Dark',
     'theme_light'     => 'Light',

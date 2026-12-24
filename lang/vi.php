@@ -4,6 +4,7 @@ return [
     'nav_home'        => 'Trang chủ',
     'nav_projects'    => 'Dự án',
     'nav_blog'        => 'Bài viết',
+    'nav_ebook'       => 'Tủ sách',
     'nav_about'       => 'Về tôi',
     'nav_contact'     => 'Liên hệ',
     'nav_cv'          => 'CV Online',
@@ -56,6 +57,7 @@ return [
     'admin_profile'   => 'Hồ sơ',
     'admin_chat'      => 'Chat',
     'admin_projects'  => 'Dự án',
+    'admin_books'     => 'Tủ sách',
     // Theme
     'theme_dark'      => 'Tối',
     'theme_light'     => 'Sáng',

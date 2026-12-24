@@ -70,6 +70,7 @@ if (!empty($footerSocial['telegram'])) $footerChannels[] = ['id' => 'telegram', 
                         <a href="<?php echo $base; ?>/"><?php echo $t['nav_home']; ?></a>
                         <a href="<?php echo $base; ?>/projects"><?php echo $t['nav_projects']; ?></a>
                         <a href="<?php echo $base; ?>/blog"><?php echo $t['nav_blog']; ?></a>
+                        <a href="<?php echo $base; ?>/ebook"><?php echo $t['nav_ebook']; ?></a>
                         <a href="<?php echo $base; ?>/#about"><?php echo $t['nav_about']; ?></a>
                         <a href="<?php echo $base; ?>/cv"><?php echo $t['nav_cv']; ?></a>
                     </nav>

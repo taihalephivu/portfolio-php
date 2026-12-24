@@ -185,6 +185,8 @@ class PortfolioController extends BaseController
             "Disallow: {$basePrefix}/admin/",
             "Disallow: {$basePrefix}/api/",
             "Disallow: {$basePrefix}/data/",
+            "Disallow: {$basePrefix}/cli/",
+            "Disallow: {$basePrefix}/ebook/download/",
             '',
             'Sitemap: ' . $this->canonicalUrl('sitemap.xml'),
         ];
@@ -198,14 +200,23 @@ class PortfolioController extends BaseController
         header('Cache-Control: public, max-age=3600');
 
         $posts = DataStore::getPosts(true);
+        $books = DataStore::getBooks(true);
         $latestPostDate = !empty($posts[0]['date'])
             ? date('Y-m-d', strtotime($posts[0]['date']))
             : date('Y-m-d');
+        $latestBookDate = null;
+        if (!empty($books[0])) {
+            $rawBd = ($books[0]['finished_date'] ?? '') ?: ($books[0]['updated_at'] ?? '');
+            if ($rawBd !== '') {
+                $latestBookDate = date('Y-m-d', strtotime($rawBd));
+            }
+        }
 
         $urls = [
             ['loc' => $this->canonicalUrl(''),         'lastmod' => $latestPostDate, 'changefreq' => 'weekly',  'priority' => '1.0'],
             ['loc' => $this->canonicalUrl('projects'), 'lastmod' => null,            'changefreq' => 'weekly',  'priority' => '0.8'],
             ['loc' => $this->canonicalUrl('blog'),     'lastmod' => $latestPostDate, 'changefreq' => 'weekly',  'priority' => '0.8'],
+            ['loc' => $this->canonicalUrl('ebook'),    'lastmod' => $latestBookDate, 'changefreq' => 'weekly',  'priority' => '0.8'],
             ['loc' => $this->canonicalUrl('cv'),       'lastmod' => null,            'changefreq' => 'monthly', 'priority' => '0.7'],
         ];
 
@@ -215,6 +226,18 @@ class PortfolioController extends BaseController
             $urls[] = [
                 'loc'        => $this->canonicalUrl('blog/' . rawurlencode($post['slug'])),
                 'lastmod'    => $postDate,
+                'changefreq' => 'monthly',
+                'priority'   => '0.7',
+            ];
+        }
+
+        foreach ($books as $book) {
+            if (empty($book['slug'])) continue;
+            $rawBd = ($book['finished_date'] ?? '') ?: ($book['updated_at'] ?? '');
+            $bookDate = $rawBd !== '' ? date('Y-m-d', strtotime($rawBd)) : null;
+            $urls[] = [
+                'loc'        => $this->canonicalUrl('ebook/' . rawurlencode($book['slug'])),
+                'lastmod'    => $bookDate,
                 'changefreq' => 'monthly',
                 'priority'   => '0.7',
             ];

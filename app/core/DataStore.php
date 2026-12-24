@@ -8,7 +8,10 @@ class DataStore
     private static ?PDO $pdo = null;
 
     /** Allowed row-based table names – prevents SQL injection via $table */
-    private static array $rowTables = ['posts', 'projects', 'chat'];
+    private static array $rowTables = ['posts', 'projects', 'chat', 'books'];
+
+    /** Allowed settings keys stored in settings(key, value) */
+    private static array $settingKeys = ['profile', 'admin', 'telegram'];
 
     private static function validateRowTable(string $table): void
     {
@@ -20,12 +23,56 @@ class DataStore
     public static function init(): void
     {
         if (self::$pdo === null) {
-            $dbPath = dirname(__DIR__, 2) . '/data/database.sqlite';
+            $dataDir = dirname(__DIR__, 2) . '/data';
+            if (!is_dir($dataDir)) {
+                @mkdir($dataDir, 0775, true);
+            }
+            $dbPath = $dataDir . '/database.sqlite';
             self::$pdo = new PDO('sqlite:' . $dbPath);
             self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
             self::$pdo->exec('PRAGMA busy_timeout = 5000');
             self::$pdo->exec('PRAGMA journal_mode = WAL');
+
+            // Ensure core & ebook/telegram tables exist automatically
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, data TEXT NOT NULL)');
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS projects (id INTEGER PRIMARY KEY, data TEXT NOT NULL)');
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY, data TEXT NOT NULL)');
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS books (id INTEGER PRIMARY KEY, data TEXT NOT NULL)');
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS tg_files (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,
+                filename TEXT NOT NULL,
+                mime TEXT NOT NULL,
+                size INTEGER NOT NULL,
+                chunk_size INTEGER NOT NULL,
+                chunks_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL
+            )');
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS tg_upload_sessions (
+                token TEXT PRIMARY KEY,
+                kind TEXT NOT NULL,
+                filename TEXT NOT NULL,
+                mime TEXT NOT NULL,
+                total_size INTEGER NOT NULL,
+                chunk_size INTEGER NOT NULL,
+                total_chunks INTEGER NOT NULL,
+                chunks_json TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                updated_at INTEGER NOT NULL
+            )');
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS tg_path_cache (
+                file_id TEXT PRIMARY KEY,
+                file_path TEXT NOT NULL,
+                expires_at INTEGER NOT NULL
+            )');
         }
+    }
+
+    public static function pdo(): PDO
+    {
+        self::init();
+        return self::$pdo;
     }
 
     private static function logError(string $context, Exception $e): void
@@ -37,7 +84,7 @@ class DataStore
     {
         self::init();
         try {
-            if ($table === 'profile' || $table === 'admin') {
+            if (in_array($table, self::$settingKeys, true)) {
                 $stmt = self::$pdo->prepare("SELECT value FROM settings WHERE key = ?");
                 $stmt->execute([$table]);
                 $json = $stmt->fetchColumn();
@@ -62,7 +109,7 @@ class DataStore
         self::init();
         try {
             self::$pdo->beginTransaction();
-            if ($table === 'profile' || $table === 'admin') {
+            if (in_array($table, self::$settingKeys, true)) {
                 $json = json_encode($data, JSON_UNESCAPED_UNICODE);
                 $stmt = self::$pdo->prepare("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)");
                 $stmt->execute([$table, $json]);
@@ -317,5 +364,123 @@ class DataStore
         $admin = self::getAdmin();
         if (($admin['username'] ?? '') !== $username) return false;
         return password_verify($password, $admin['password_hash'] ?? '');
+    }
+
+    // ── Books (/ebook) ───────────────────────────────────────────────────────
+    public static function getBooks(bool $onlyPublished = true): array
+    {
+        $all = self::read('books');
+        if ($onlyPublished) {
+            $all = array_values(array_filter($all, fn($b) => $b['published'] ?? false));
+        }
+        usort($all, function (array $a, array $b): int {
+            $da = ($a['finished_date'] ?? '') ?: ($a['updated_at'] ?? '');
+            $db = ($b['finished_date'] ?? '') ?: ($b['updated_at'] ?? '');
+            if ($da !== $db) {
+                return strcmp($db, $da);
+            }
+            return ((int)($b['id'] ?? 0)) <=> ((int)($a['id'] ?? 0));
+        });
+        return $all;
+    }
+
+    public static function getBookById(int $id): ?array
+    {
+        return self::getRowById('books', $id);
+    }
+
+    public static function getBookBySlug(string $slug): ?array
+    {
+        foreach (self::read('books') as $b) {
+            if (($b['slug'] ?? '') === $slug) return $b;
+        }
+        return null;
+    }
+
+    public static function saveBook(array $book): bool
+    {
+        $id = (int)($book['id'] ?? self::nextBookId());
+        $book['id'] = $id;
+        $book['updated_at'] = date('Y-m-d H:i:s');
+        return self::upsertRow('books', $id, $book);
+    }
+
+    public static function deleteBook(int $id): bool
+    {
+        return self::deleteRow('books', $id);
+    }
+
+    public static function nextBookId(): int
+    {
+        return self::nextId('books');
+    }
+
+    // ── Telegram Settings & Stored Files ─────────────────────────────────────
+    public static function getTelegramConfig(): array
+    {
+        $cfg = self::read('telegram');
+        return array_merge([
+            'bot_token'        => '',
+            'chat_id'          => '',
+            'cover_thread_id'  => 0,
+            'file_thread_id'   => 0,
+            'backup_thread_id' => 0,
+            'auto_backup'      => true,
+            'last_backup_at'   => '',
+        ], is_array($cfg) ? $cfg : []);
+    }
+
+    public static function saveTelegramConfig(array $cfg): bool
+    {
+        $current = self::getTelegramConfig();
+        $merged  = array_merge($current, $cfg);
+        return self::write('telegram', $merged);
+    }
+
+    public static function getTgFile(int $id): ?array
+    {
+        if ($id <= 0) return null;
+        self::init();
+        try {
+            $stmt = self::$pdo->prepare('SELECT * FROM tg_files WHERE id = ? LIMIT 1');
+            $stmt->execute([$id]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row) return null;
+            $row['id']         = (int)$row['id'];
+            $row['size']       = (int)$row['size'];
+            $row['chunk_size'] = (int)$row['chunk_size'];
+            $row['created_at'] = (int)$row['created_at'];
+            $row['chunks']     = json_decode($row['chunks_json'], true) ?: [];
+            return $row;
+        } catch (Exception $e) {
+            return null;
+        }
+    }
+
+    public static function getTgFilesStats(): array
+    {
+        self::init();
+        try {
+            $row = self::$pdo->query('SELECT COUNT(*) AS cnt, COALESCE(SUM(size), 0) AS total_bytes FROM tg_files')->fetch(PDO::FETCH_ASSOC);
+            return [
+                'count'       => (int)($row['cnt'] ?? 0),
+                'total_bytes' => (int)($row['total_bytes'] ?? 0),
+            ];
+        } catch (Exception $e) {
+            return ['count' => 0, 'total_bytes' => 0];
+        }
+    }
+
+    public static function formatBytes(int $bytes): string
+    {
+        if ($bytes <= 0) return '0 B';
+        $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        $i = 0;
+        $val = (float)$bytes;
+        while ($val >= 1024 && $i < count($units) - 1) {
+            $val /= 1024;
+            $i++;
+        }
+        return ($i === 0 ? (string)(int)$val : number_format($val, $val >= 100 ? 0 : 1)) . ' ' . $units[$i];
     }
 }

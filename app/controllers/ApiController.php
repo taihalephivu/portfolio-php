@@ -164,11 +164,32 @@ class ApiController extends BaseController
         
         // Static sections
         $sections = [
+            'Tủ sách' => ['keywords' => ['tủ sách', 'ebook', 'book', 'bookshelf', 'sách', 'đọc sách'], 'url' => $this->url('ebook')],
             'Liên hệ' => ['keywords' => ['liên hệ', 'contact', 'email', 'social'], 'url' => $this->url('#contact')],
             'Giới thiệu' => ['keywords' => ['giới thiệu', 'about', 'profile', 'bio', 'tiểu sử'], 'url' => $this->url('#about')],
             'Kỹ năng' => ['keywords' => ['kỹ năng', 'skill', 'skills', 'công nghệ'], 'url' => $this->url('#skills')],
             'Kinh nghiệm' => ['keywords' => ['kinh nghiệm', 'experience', 'làm việc', 'học tập'], 'url' => $this->url('#experience')]
         ];
+
+        // Published Books (/ebook)
+        foreach (DataStore::getBooks(true) as $book) {
+            $bTitle = mb_strtolower($book['title'] ?? '', 'UTF-8');
+            $bAuth  = mb_strtolower($book['author'] ?? '', 'UTF-8');
+            $bCat   = mb_strtolower($book['category'] ?? '', 'UTF-8');
+            $bSum   = mb_strtolower($book['summary'] ?? '', 'UTF-8');
+            if (
+                str_contains($bTitle, $qLower) ||
+                str_contains($bAuth, $qLower)  ||
+                str_contains($bCat, $qLower)   ||
+                str_contains($bSum, $qLower)
+            ) {
+                $matchedOthers[] = [
+                    'title' => '📚 ' . ($book['title'] ?? ''),
+                    'url'   => $this->url('ebook/' . rawurlencode($book['slug'] ?? '')),
+                    'type'  => 'book',
+                ];
+            }
+        }
         foreach ($sections as $name => $sec) {
             foreach ($sec['keywords'] as $kw) {
                 if (str_contains(mb_strtolower($name, 'UTF-8'), $qLower) || str_contains($kw, $qLower)) {

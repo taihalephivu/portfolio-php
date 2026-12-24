@@ -1,5 +1,6 @@
 <?php
-// Note: BaseController, DataStore, and Auth are already required by index.php
+// Note: BaseController, DataStore, Auth, and TelegramStorage are required by index.php
+require_once __DIR__ . '/../core/TelegramStorage.php';
 
 class AdminController extends BaseController
 {
@@ -54,6 +55,20 @@ class AdminController extends BaseController
             $path === '/projects/new'           => $this->projectForm(null),
             (bool)preg_match('#^/projects/(\d+)/edit$#', $path, $m) => $this->projectForm((int)$m[1]),
             (bool)preg_match('#^/projects/(\d+)/delete$#', $path, $m) => $this->deleteProject((int)$m[1]),
+            $path === '/books'                  => $this->booksList(),
+            $path === '/books/new'              => $this->bookForm(null),
+            (bool)preg_match('#^/books/(\d+)/edit$#', $path, $m) => $this->bookForm((int)$m[1]),
+            (bool)preg_match('#^/books/(\d+)/delete$#', $path, $m) => $this->deleteBook((int)$m[1]),
+            $path === '/telegram'               => $this->telegramSettings(),
+            $path === '/telegram/discover'      => $this->telegramDiscover(),
+            $path === '/telegram/test'          => $this->telegramTest(),
+            $path === '/telegram/backup'        => $this->telegramBackup(),
+            $path === '/telegram/cleanup'       => $this->telegramCleanup(),
+            $path === '/telegram/upload-cover'    => $this->telegramUploadCover(),
+            $path === '/telegram/upload-init'     => $this->telegramUploadInit(),
+            $path === '/telegram/upload-chunk'    => $this->telegramUploadChunk(),
+            $path === '/telegram/upload-complete' => $this->telegramUploadComplete(),
+            $path === '/telegram/upload-abort'    => $this->telegramUploadAbort(),
             default                             => $this->dashboard(),
         };
     }
@@ -63,9 +78,17 @@ class AdminController extends BaseController
     {
         $posts    = DataStore::getPosts(false);
         $projects = DataStore::getProjects();
+        $books    = DataStore::getBooks(false);
         $profile  = DataStore::getProfile();
         $chat     = DataStore::getChat();
-        $this->render('admin/layout', ['content' => 'admin/dashboard', 'posts' => $posts, 'projects' => $projects, 'profile' => $profile, 'chat' => $chat]);
+        $this->render('admin/layout', [
+            'content'  => 'admin/dashboard',
+            'posts'    => $posts,
+            'projects' => $projects,
+            'books'    => $books,
+            'profile'  => $profile,
+            'chat'     => $chat,
+        ]);
     }
 
     // ─── Posts ────────────────────────────────────────────────────────────────
@@ -362,5 +385,338 @@ class AdminController extends BaseController
         }
         DataStore::deleteProject($id);
         $this->redirect('admin/projects');
+    }
+
+    // ─── Books (/ebook) ───────────────────────────────────────────────────────
+    private function booksList(): void
+    {
+        $books = DataStore::getBooks(false);
+        $tgConfigured = TelegramStorage::isConfigured();
+        $this->render('admin/layout', [
+            'content'      => 'admin/books-list',
+            'books'        => $books,
+            'tgConfigured' => $tgConfigured,
+        ]);
+    }
+
+    private function bookForm(?int $id): void
+    {
+        $book    = $id ? DataStore::getBookById($id) : null;
+        $success = !empty($_GET['success'])
+            ? ($this->lang === 'vi' ? 'Đã lưu thông tin sách thành công!' : 'Book saved successfully!')
+            : '';
+        $error   = '';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!Auth::verifyCsrf()) {
+                $error = $this->lang === 'vi' ? 'Phiên làm việc không hợp lệ (CSRF).' : 'Invalid CSRF token.';
+            } else {
+                $title        = trim($_POST['title']         ?? '');
+                $author       = trim($_POST['author']        ?? '');
+                $slug         = trim($_POST['slug']          ?? '');
+                $category     = trim($_POST['category']      ?? '');
+                $status       = $_POST['status']             ?? 'finished';
+                $status       = in_array($status, ['finished', 'reading', 'want'], true) ? $status : 'finished';
+                $rating       = max(0, min(5, (int)($_POST['rating'] ?? 0)));
+                $pages        = max(0, (int)($_POST['pages'] ?? 0));
+                $finishedDate = trim($_POST['finished_date'] ?? '');
+                $coverTone    = trim($_POST['cover_tone']    ?? 'sand');
+                $coverTone    = in_array($coverTone, ['sand', 'sage', 'slate', 'clay', 'ink', 'plum'], true) ? $coverTone : 'sand';
+                $coverMediaId = max(0, (int)($_POST['cover_media_id'] ?? 0));
+                $coverUrl     = trim($_POST['cover_url']     ?? '');
+                $bookFileId   = max(0, (int)($_POST['book_file_id']   ?? 0));
+                $summary      = trim($_POST['summary']       ?? '');
+                $quote        = trim($_POST['quote']         ?? '');
+                $hlRaw        = (string)($_POST['highlights'] ?? '');
+                $content      = (string)($_POST['content']    ?? '');
+                $published    = isset($_POST['published']);
+
+                $highlights = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $hlRaw) ?: [])));
+
+                if ($title === '' || $slug === '') {
+                    $error = $this->lang === 'vi' ? 'Vui lòng điền Tên sách và Slug (URL).' : 'Please enter book title and slug.';
+                } else {
+                    $targetId = $id ?? DataStore::nextBookId();
+                    $dup = DataStore::getBookBySlug($slug);
+                    if ($dup && (int)($dup['id'] ?? 0) !== $targetId) {
+                        $error = $this->lang === 'vi' ? 'Slug này đã được dùng cho cuốn sách khác.' : 'This slug is already used by another book.';
+                    } else {
+                        $oldCoverId = (int)($book['cover_media_id'] ?? 0);
+                        $oldFileId  = (int)($book['book_file_id'] ?? 0);
+
+                        $newBook = [
+                            'id'             => $targetId,
+                            'slug'           => $slug,
+                            'title'          => $title,
+                            'author'         => $author,
+                            'category'       => $category,
+                            'status'         => $status,
+                            'rating'         => $rating,
+                            'pages'          => $pages,
+                            'finished_date'  => $finishedDate,
+                            'cover_tone'     => $coverTone,
+                            'cover_media_id' => $coverMediaId,
+                            'cover_url'      => $coverUrl,
+                            'book_file_id'   => $bookFileId,
+                            'summary'        => $summary,
+                            'quote'          => $quote,
+                            'highlights'     => $highlights,
+                            'content'        => $content,
+                            'published'      => $published,
+                        ];
+
+                        if (DataStore::saveBook($newBook)) {
+                            if ($oldCoverId > 0 && $oldCoverId !== $coverMediaId) {
+                                TelegramStorage::deleteStoredFile($oldCoverId);
+                            }
+                            if ($oldFileId > 0 && $oldFileId !== $bookFileId) {
+                                TelegramStorage::deleteStoredFile($oldFileId);
+                            }
+                            $this->maybeAutoBackupSqlite('book-save');
+
+                            if (!$id) {
+                                $this->redirect('admin/books/' . $newBook['id'] . '/edit?success=1');
+                                return;
+                            }
+                            $book    = DataStore::getBookById($targetId);
+                            $success = $this->lang === 'vi' ? 'Đã lưu thông tin sách thành công!' : 'Book saved successfully!';
+                        } else {
+                            $error = $this->lang === 'vi' ? 'Lỗi khi lưu vào cơ sở dữ liệu.' : 'Database save error.';
+                        }
+                    }
+                }
+            }
+        }
+
+        // Gather existing categories for autocomplete suggestions
+        $allBooks   = DataStore::getBooks(false);
+        $categories = [];
+        foreach ($allBooks as $b) {
+            $c = trim((string)($b['category'] ?? ''));
+            if ($c !== '' && !in_array($c, $categories, true)) {
+                $categories[] = $c;
+            }
+        }
+        $coverMedia   = !empty($book['cover_media_id']) ? DataStore::getTgFile((int)$book['cover_media_id']) : null;
+        $bookFile     = !empty($book['book_file_id'])   ? DataStore::getTgFile((int)$book['book_file_id'])   : null;
+        $tgConfigured = TelegramStorage::isConfigured();
+
+        $this->render('admin/layout', [
+            'content'      => 'admin/book-form',
+            'book'         => $book,
+            'coverMedia'   => $coverMedia,
+            'bookFile'     => $bookFile,
+            'categories'   => $categories,
+            'tgConfigured' => $tgConfigured,
+            'chunkSize'    => TelegramStorage::CHUNK_SIZE,
+            'success'      => $success,
+            'error'        => $error,
+        ]);
+    }
+
+    private function deleteBook(int $id): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::verifyCsrf()) {
+            http_response_code(403);
+            $this->redirect('admin/books');
+        }
+        $book = DataStore::getBookById($id);
+        if ($book) {
+            if (!empty($book['cover_media_id'])) {
+                TelegramStorage::deleteStoredFile((int)$book['cover_media_id']);
+            }
+            if (!empty($book['book_file_id'])) {
+                TelegramStorage::deleteStoredFile((int)$book['book_file_id']);
+            }
+            DataStore::deleteBook($id);
+            $this->maybeAutoBackupSqlite('book-delete');
+        }
+        $this->redirect('admin/books');
+    }
+
+    // ─── Telegram Storage Settings & AJAX Endpoints ───────────────────────────
+    private function telegramSettings(): void
+    {
+        $tg      = DataStore::getTelegramConfig();
+        $success = $error = '';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if (!Auth::verifyCsrf()) {
+                $error = $this->lang === 'vi' ? 'Phiên làm việc không hợp lệ (CSRF).' : 'Invalid CSRF token.';
+            } else {
+                $inputToken = trim($_POST['bot_token'] ?? '');
+                // Allow leaving token masked/unchanged if user submits placeholder
+                $botToken   = ($inputToken === '' && !empty($_POST['keep_existing_token']))
+                    ? $tg['bot_token']
+                    : $inputToken;
+
+                $updated = [
+                    'bot_token'        => $botToken,
+                    'chat_id'          => trim($_POST['chat_id'] ?? ''),
+                    'cover_thread_id'  => max(0, (int)($_POST['cover_thread_id']  ?? 0)),
+                    'file_thread_id'   => max(0, (int)($_POST['file_thread_id']   ?? 0)),
+                    'backup_thread_id' => max(0, (int)($_POST['backup_thread_id'] ?? 0)),
+                    'auto_backup'      => isset($_POST['auto_backup']),
+                ];
+
+                if (DataStore::saveTelegramConfig($updated)) {
+                    $tg      = DataStore::getTelegramConfig();
+                    $success = $this->lang === 'vi' ? 'Đã lưu cấu hình Telegram Cloud!' : 'Telegram Cloud settings saved!';
+                } else {
+                    $error = $this->lang === 'vi' ? 'Không thể lưu cấu hình.' : 'Failed to save settings.';
+                }
+            }
+        }
+
+        $stats = DataStore::getTgFilesStats();
+        $this->render('admin/layout', [
+            'content' => 'admin/telegram',
+            'tg'      => $tg,
+            'stats'   => $stats,
+            'success' => $success,
+            'error'   => $error,
+        ]);
+    }
+
+    private function requireJsonPost(): array
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->json(['error' => 'Method not allowed'], 405);
+        }
+        $raw  = file_get_contents('php://input');
+        $body = is_string($raw) && $raw !== '' ? (json_decode($raw, true) ?: []) : [];
+        $csrf = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? ($_POST['csrf_token'] ?? ($body['csrf_token'] ?? ''));
+        if (!Auth::verifyCsrf((string)$csrf)) {
+            $this->json(['error' => 'Invalid CSRF token'], 403);
+        }
+        return is_array($body) ? $body : [];
+    }
+
+    private function telegramDiscover(): void
+    {
+        $body  = $this->requireJsonPost();
+        $token = trim((string)($body['bot_token'] ?? ''));
+        if ($token === '') {
+            $token = (string)(DataStore::getTelegramConfig()['bot_token'] ?? '');
+        }
+        try {
+            $res = TelegramStorage::discoverChatsAndTopics($token);
+            $this->json(['ok' => true, 'data' => $res]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramTest(): void
+    {
+        $this->requireJsonPost();
+        try {
+            $res = TelegramStorage::sendTestMessage();
+            $this->json(['ok' => true, 'data' => $res]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramBackup(): void
+    {
+        $this->requireJsonPost();
+        try {
+            $res = TelegramStorage::backupDatabase('manual');
+            $this->json(['ok' => true, 'data' => $res]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramCleanup(): void
+    {
+        $this->requireJsonPost();
+        try {
+            $count = TelegramStorage::cleanupOrphanUploads(3600);
+            $this->json(['ok' => true, 'cleaned' => $count]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramUploadCover(): void
+    {
+        $this->requireJsonPost();
+        if (empty($_FILES['cover']) || ($_FILES['cover']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $code = (int)($_FILES['cover']['error'] ?? -1);
+            $this->json(['ok' => false, 'error' => "Tải ảnh lên thất bại (mã lỗi {$code})."], 400);
+        }
+        try {
+            $res = TelegramStorage::uploadCoverImage($_FILES['cover']);
+            $res['url']        = $this->url('ebook/media/cover/' . $res['id']);
+            $res['size_human'] = DataStore::formatBytes((int)$res['size']);
+            $this->json(['ok' => true, 'data' => $res]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramUploadInit(): void
+    {
+        $body = $this->requireJsonPost();
+        try {
+            $res = TelegramStorage::initUploadSession(
+                (string)($body['filename'] ?? ''),
+                (string)($body['mime'] ?? 'application/octet-stream'),
+                (int)($body['size'] ?? 0),
+                (string)($body['resume_token'] ?? '')
+            );
+            $this->json(['ok' => true, 'data' => $res]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramUploadChunk(): void
+    {
+        $this->requireJsonPost();
+        $token = trim((string)($_POST['token'] ?? ''));
+        $index = (int)($_POST['chunk_index'] ?? -1);
+        if (empty($_FILES['chunk']) || ($_FILES['chunk']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+            $code = (int)($_FILES['chunk']['error'] ?? -1);
+            $this->json(['ok' => false, 'error' => "Không nhận được mảnh dữ liệu (mã {$code})."], 400);
+        }
+        try {
+            $res = TelegramStorage::uploadSessionChunk($token, $index, (string)$_FILES['chunk']['tmp_name']);
+            $this->json(['ok' => true, 'data' => $res]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramUploadComplete(): void
+    {
+        $body = $this->requireJsonPost();
+        try {
+            $res = TelegramStorage::completeUploadSession((string)($body['token'] ?? ''));
+            $this->json(['ok' => true, 'data' => $res]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramUploadAbort(): void
+    {
+        $body = $this->requireJsonPost();
+        TelegramStorage::abortUploadSession((string)($body['token'] ?? ''));
+        $this->json(['ok' => true]);
+    }
+
+    private function maybeAutoBackupSqlite(string $reason): void
+    {
+        $cfg = DataStore::getTelegramConfig();
+        if (!empty($cfg['auto_backup']) && TelegramStorage::isConfigured($cfg)) {
+            try {
+                TelegramStorage::backupDatabase($reason);
+            } catch (Throwable) {
+                // Best-effort auto backup; never block saving content
+            }
+        }
     }
 }

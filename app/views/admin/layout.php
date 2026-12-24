@@ -60,6 +60,14 @@ $avatarLetter = strtoupper(mb_substr($adminName, 0, 1, 'UTF-8'));
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                 <span><?php echo $t['admin_projects']; ?></span>
             </a>
+            <a href="<?php echo $base; ?>/admin/books" class="<?php echo str_contains($content, 'book') ? 'active' : ''; ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                <span><?php echo $t['admin_books'] ?? ($lang === 'vi' ? 'Tủ sách' : 'Bookshelf'); ?></span>
+            </a>
+            <a href="<?php echo $base; ?>/admin/telegram" class="<?php echo str_contains($content, 'telegram') ? 'active' : ''; ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Telegram Cloud</span>
+            </a>
             <a href="<?php echo $base; ?>/admin/profile" class="<?php echo str_contains($content, 'profile') ? 'active' : ''; ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                 <span><?php echo $t['admin_profile']; ?></span>
