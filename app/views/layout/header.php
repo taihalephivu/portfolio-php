@@ -1,3 +1,16 @@
+<?php
+$seoData     = $seo ?? [];
+$metaTitle   = !empty($seoData['fullTitle'])
+    ? $seoData['fullTitle']
+    : (isset($pageTitle) && $pageTitle !== '' ? $pageTitle . ' | hungtech' : 'Hưng – Software Engineer & Portfolio');
+$metaDesc    = $seoData['description'] ?? 'Portfolio cá nhân của Hưng – Software Engineer & UI/UX Designer. Dự án, bài viết và thông tin liên hệ.';
+$metaRobots  = $seoData['robots'] ?? 'index, follow';
+$canonical   = $seoData['canonical'] ?? $this->canonicalUrl('');
+$ogType      = $seoData['ogType'] ?? 'website';
+$ogImage     = $seoData['ogImage'] ?? $this->absoluteMediaUrl('public/avatar.jpg');
+$twitterCard = $seoData['twitterCard'] ?? 'summary';
+$ogLocale    = $lang === 'vi' ? 'vi_VN' : 'en_US';
+?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars($lang); ?>">
 <head>
@@ -9,15 +22,51 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | hungtech' : 'Hưng – Software Engineer & Portfolio'; ?></title>
-    <meta name="description" content="Portfolio cá nhân của Hưng – Software Engineer & UI/UX Designer. Dự án, bài viết và thông tin liên hệ.">
-    <meta property="og:title" content="hungtech Portfolio">
-    <meta property="og:description" content="Software Engineer & UI/UX Designer">
+    <title><?php echo htmlspecialchars($metaTitle); ?></title>
+    <meta name="description" content="<?php echo htmlspecialchars($metaDesc); ?>">
+    <meta name="robots" content="<?php echo htmlspecialchars($metaRobots); ?>">
+    <?php if ($canonical !== ''): ?>
+    <link rel="canonical" href="<?php echo htmlspecialchars($canonical); ?>">
+    <?php endif; ?>
+    <link rel="icon" type="image/svg+xml" href="<?php echo $this->asset('public/favicon.svg'); ?>">
+    <link rel="apple-touch-icon" href="<?php echo $this->asset('public/avatar.jpg'); ?>">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="<?php echo htmlspecialchars($ogType); ?>">
+    <meta property="og:site_name" content="hungtech">
+    <meta property="og:locale" content="<?php echo $ogLocale; ?>">
+    <meta property="og:title" content="<?php echo htmlspecialchars($metaTitle); ?>">
+    <meta property="og:description" content="<?php echo htmlspecialchars($metaDesc); ?>">
+    <?php if ($canonical !== ''): ?>
+    <meta property="og:url" content="<?php echo htmlspecialchars($canonical); ?>">
+    <?php endif; ?>
+    <meta property="og:image" content="<?php echo htmlspecialchars($ogImage); ?>">
+    <?php if ($ogType === 'article'): ?>
+        <?php if (!empty($seoData['articlePublishedTime'])): ?>
+    <meta property="article:published_time" content="<?php echo htmlspecialchars($seoData['articlePublishedTime']); ?>">
+        <?php endif; ?>
+        <?php if (!empty($seoData['articleAuthor'])): ?>
+    <meta property="article:author" content="<?php echo htmlspecialchars($seoData['articleAuthor']); ?>">
+        <?php endif; ?>
+        <?php foreach (($seoData['articleTags'] ?? []) as $aTag): ?>
+    <meta property="article:tag" content="<?php echo htmlspecialchars($aTag); ?>">
+        <?php endforeach; ?>
+    <?php endif; ?>
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="<?php echo htmlspecialchars($twitterCard); ?>">
+    <meta name="twitter:title" content="<?php echo htmlspecialchars($metaTitle); ?>">
+    <meta name="twitter:description" content="<?php echo htmlspecialchars($metaDesc); ?>">
+    <meta name="twitter:image" content="<?php echo htmlspecialchars($ogImage); ?>">
+
     <meta name="theme-color" content="#121212">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
     <link rel="stylesheet" href="<?php echo $this->asset('public/css/style.css'); ?>">
+    <?php if (!empty($seoData['jsonLd'])): ?>
+    <script type="application/ld+json"><?php echo json_encode($seoData['jsonLd'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG); ?></script>
+    <?php endif; ?>
 </head>
 <body>
     <!-- Background Glows -->
@@ -69,9 +118,9 @@
 
                 <!-- Language switch -->
                 <div class="lang-switch">
-                    <a href="?lang=vi" class="<?php echo $lang === 'vi' ? 'active' : ''; ?>" id="lang-vi">VI</a>
+                    <a href="?lang=vi" rel="nofollow" class="<?php echo $lang === 'vi' ? 'active' : ''; ?>" id="lang-vi">VI</a>
                     <span>|</span>
-                    <a href="?lang=en" class="<?php echo $lang === 'en' ? 'active' : ''; ?>" id="lang-en">EN</a>
+                    <a href="?lang=en" rel="nofollow" class="<?php echo $lang === 'en' ? 'active' : ''; ?>" id="lang-en">EN</a>
                 </div>
 
                 <!-- Mobile hamburger -->

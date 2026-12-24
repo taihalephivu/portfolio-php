@@ -32,11 +32,19 @@ if (str_starts_with($path, '/admin') || str_starts_with($path, '/api/chat')) {
 // ─── Autoload ────────────────────────────────────────────────────────────────
 require_once __DIR__ . '/app/core/DataStore.php';
 require_once __DIR__ . '/app/core/Auth.php';
+require_once __DIR__ . '/app/core/Markdown.php';
 require_once __DIR__ . '/app/core/BaseController.php';
 require_once __DIR__ . '/app/controllers/PortfolioController.php';
 require_once __DIR__ . '/app/controllers/BlogController.php';
 require_once __DIR__ . '/app/controllers/AdminController.php';
 require_once __DIR__ . '/app/controllers/ApiController.php';
+
+// ─── Canonical redirect for /index.php ───────────────────────────────────────
+if ($path === '/index.php') {
+    $qs = !empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '';
+    header('Location: ' . (BASE_PATH ?: '') . '/' . $qs, true, 301);
+    exit;
+}
 
 // ─── Language resolution (Cookie-based for fast public caching) ───────────────
 $langCookie = $_COOKIE['lang'] ?? 'vi';
@@ -50,17 +58,36 @@ if ($switchingLang) {
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
+
+    // Redirect GET requests to clean URL without ?lang= to prevent duplicate URLs
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+        $params = $_GET;
+        unset($params['lang']);
+        $cleanPath = (BASE_PATH ?: '') . ($path === '/' ? '/' : $path);
+        $cleanUrl  = $cleanPath . (!empty($params) ? '?' . http_build_query($params) : '');
+        header('Cache-Control: no-store');
+        header('Location: ' . $cleanUrl, true, 302);
+        exit;
+    }
 }
 
-if (!str_starts_with($path, '/admin') && !str_starts_with($path, '/api')) {
+if (str_starts_with($path, '/admin') || str_starts_with($path, '/api')) {
+    header('X-Robots-Tag: noindex, nofollow');
+} elseif ($path !== '/robots.txt' && $path !== '/sitemap.xml') {
     header($switchingLang
         ? 'Cache-Control: no-store'
         : 'Cache-Control: private, max-age=60');
 }
 
 // ─── Router ──────────────────────────────────────────────────────────────────
-if ($path === '/' || $path === '/index.php') {
+if ($path === '/') {
     (new PortfolioController($lang))->index();
+}
+elseif ($path === '/robots.txt') {
+    (new PortfolioController($lang))->robotsTxt();
+}
+elseif ($path === '/sitemap.xml') {
+    (new PortfolioController($lang))->sitemapXml();
 }
 elseif ($path === '/blog') {
     (new BlogController($lang))->index();

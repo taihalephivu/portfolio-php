@@ -58,7 +58,9 @@ $experiences = $profile['experiences'][$l] ?? [];
                 <img src="<?php echo $base; ?>/<?php echo htmlspecialchars($profile['avatar'] ?? 'public/avatar.jpg'); ?>"
                      alt="<?php echo htmlspecialchars($profile['name']); ?>"
                      class="avatar-img"
-                     id="hero-avatar">
+                     id="hero-avatar"
+                     fetchpriority="high"
+                     decoding="async">
                 <span class="avatar-badge">😉Always on, always ready.</span>
             </div>
         </div>
@@ -176,7 +178,8 @@ $experiences = $profile['experiences'][$l] ?? [];
                 <div class="project-thumb">
                     <img src="<?php echo htmlspecialchars($proj['image']); ?>"
                          alt="<?php echo htmlspecialchars($proj['title'][$l] ?? $proj['title']['vi']); ?>"
-                         loading="lazy">
+                         loading="lazy"
+                         decoding="async">
                     <div class="project-overlay">
                         <?php if (!empty($proj['demo'])): ?>
                         <a href="<?php echo htmlspecialchars($proj['demo']); ?>" target="_blank" rel="noopener" class="btn btn-yellow btn-sm"><?php echo $t['view_demo']; ?></a>
@@ -225,12 +228,13 @@ $experiences = $profile['experiences'][$l] ?? [];
                 <div class="post-thumb">
                     <img src="<?php echo htmlspecialchars($post['image']); ?>"
                          alt="<?php echo htmlspecialchars($post['title'][$l] ?? ''); ?>"
-                         loading="lazy">
+                         loading="lazy"
+                         decoding="async">
                 </div>
                 <div class="post-body">
                     <div class="post-date">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <?php echo date('d/m/Y', strtotime($post['date'])); ?>
+                        <time datetime="<?php echo htmlspecialchars(date('Y-m-d', strtotime($post['date']))); ?>"><?php echo date('d/m/Y', strtotime($post['date'])); ?></time>
                     </div>
                     <h3 class="post-title"><?php echo htmlspecialchars($post['title'][$l] ?? ''); ?></h3>
                     <p class="post-summary"><?php echo htmlspecialchars($post['summary'][$l] ?? ''); ?></p>

@@ -59,4 +59,57 @@ class BaseController
         header('Location: ' . $this->url($path));
         exit;
     }
+
+    /**
+     * Detect external scheme + host safely (Cloudflare Tunnel / reverse-proxy aware).
+     */
+    protected function siteOrigin(): string
+    {
+        $forwardedProto = strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0]));
+        if ($forwardedProto === 'https' || $forwardedProto === 'http') {
+            $scheme = $forwardedProto;
+        } else {
+            $https  = $_SERVER['HTTPS'] ?? '';
+            $scheme = (!empty($https) && strtolower($https) !== 'off') ? 'https' : 'http';
+        }
+
+        $rawHost = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? 'hungtech.id.vn';
+        $host    = trim(explode(',', $rawHost)[0]);
+        if (!preg_match('/^[a-zA-Z0-9.\-:]+$/', $host)) {
+            $host = 'hungtech.id.vn';
+        }
+        if (str_ends_with(strtolower($host), 'hungtech.id.vn')) {
+            $scheme = 'https';
+        }
+
+        return $scheme . '://' . $host;
+    }
+
+    protected function canonicalUrl(string $path = ''): string
+    {
+        $trimmed = ltrim($path, '/');
+        $rel = $trimmed === '' ? ($this->base . '/') : ($this->base . '/' . $trimmed);
+        return $this->siteOrigin() . $rel;
+    }
+
+    protected function absoluteMediaUrl(string $urlOrPath): string
+    {
+        $val = trim($urlOrPath);
+        if ($val === '') {
+            return $this->canonicalUrl('public/avatar.jpg');
+        }
+        if (preg_match('#^https?://#i', $val) === 1) {
+            return $val;
+        }
+        return $this->canonicalUrl($val);
+    }
+
+    protected function trimMetaDescription(string $text, int $maxChars = 160): string
+    {
+        $clean = trim(preg_replace('/\s+/', ' ', strip_tags($text)));
+        if (mb_strlen($clean, 'UTF-8') <= $maxChars) {
+            return $clean;
+        }
+        return rtrim(mb_substr($clean, 0, $maxChars - 1, 'UTF-8')) . '…';
+    }
 }

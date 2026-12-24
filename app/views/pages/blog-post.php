@@ -1,10 +1,14 @@
-<?php $l = $lang; ?>
+<?php
+$l = $lang;
+$isoPostDate = !empty($post['date']) ? date('Y-m-d', strtotime($post['date'])) : date('Y-m-d');
+$displayPostDate = !empty($post['date']) ? date('d/m/Y', strtotime($post['date'])) : date('d/m/Y');
+?>
 
 <main class="page-main">
-    <div class="container page-container-narrow">
+    <article class="container page-container-narrow">
 
         <!-- Header -->
-        <div class="post-single-header">
+        <header class="post-single-header">
             <a href="<?php echo $base; ?>/blog" class="btn btn-outline btn-sm" style="margin-bottom: 24px; display:inline-flex; align-items:center; gap:8px;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
                 <?php echo $t['back_to_blog']; ?>
@@ -13,7 +17,7 @@
             <div class="post-date" style="margin-bottom: 14px; font-size: 0.9rem; display:flex; gap: 16px; flex-wrap: wrap; color: var(--text-3);">
                 <span style="display:flex; align-items:center; gap:5px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    <?php echo $t['published_on']; ?>: <?php echo date('d/m/Y', strtotime($post['date'])); ?>
+                    <?php echo $t['published_on']; ?>: <time datetime="<?php echo htmlspecialchars($isoPostDate); ?>"><?php echo $displayPostDate; ?></time>
                 </span>
                 <span style="display:flex; align-items:center; gap:5px;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -26,35 +30,27 @@
             </h1>
 
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top: 16px;">
-                <?php foreach ($post['tags'] as $tag): ?>
+                <?php foreach (($post['tags'] ?? []) as $tag): ?>
                 <span class="post-tag"><?php echo htmlspecialchars($tag); ?></span>
                 <?php endforeach; ?>
             </div>
-        </div>
+        </header>
 
         <!-- Thumbnail -->
         <?php if (!empty($post['image'])): ?>
         <img src="<?php echo htmlspecialchars($post['image']); ?>"
-             alt="<?php echo htmlspecialchars($post['title'][$l] ?? ''); ?>"
-             class="post-single-thumb">
+             alt="<?php echo htmlspecialchars($post['title'][$l] ?? $post['title']['vi'] ?? ''); ?>"
+             class="post-single-thumb"
+             fetchpriority="high"
+             decoding="async">
         <?php endif; ?>
 
-        <!-- Content -->
+        <!-- Server-side rendered Markdown Content -->
         <div class="card post-content-card">
             <div class="post-content" id="blog-content">
-                <!-- Content injected via JS -->
+                <?php echo $renderedContent ?? ''; ?>
             </div>
         </div>
-
-        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/dompurify/dist/purify.min.js"></script>
-        <script>
-            const contentMd = <?php echo json_encode($post['content'][$l] ?? $post['content']['vi'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-            const renderedHtml = marked.parse(contentMd);
-            document.getElementById('blog-content').innerHTML = typeof DOMPurify !== 'undefined'
-                ? DOMPurify.sanitize(renderedHtml)
-                : renderedHtml;
-        </script>
 
         <!-- Back -->
         <div style="margin-top: 40px; text-align: center;">
@@ -62,5 +58,5 @@
                 <?php echo $t['back_to_blog']; ?>
             </a>
         </div>
-    </div>
+    </article>
 </main>

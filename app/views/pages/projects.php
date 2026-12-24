@@ -27,7 +27,8 @@ $l  = $lang;
                 <div class="project-thumb">
                     <img src="<?php echo htmlspecialchars($proj['image']); ?>"
                          alt="<?php echo htmlspecialchars($proj['title'][$l] ?? $proj['title']['vi']); ?>"
-                         loading="lazy">
+                         loading="lazy"
+                         decoding="async">
                     <div class="project-overlay">
                         <?php if (!empty($proj['demo'])): ?>
                         <a href="<?php echo htmlspecialchars($proj['demo']); ?>" target="_blank" rel="noopener" class="btn btn-yellow btn-sm"><?php echo $t['view_demo']; ?></a>

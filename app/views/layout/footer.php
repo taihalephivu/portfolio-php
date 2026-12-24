@@ -98,9 +98,9 @@ if (!empty($footerSocial['telegram'])) $footerChannels[] = ['id' => 'telegram', 
             <div class="footer-bottom">
                 <p class="footer-copy"><?php echo $t['footer_copy']; ?></p>
                 <div class="footer-bottom-right">
-                    <a href="?lang=vi" class="<?php echo $lang === 'vi' ? 'active' : ''; ?>">VI</a>
+                    <a href="?lang=vi" rel="nofollow" class="<?php echo $lang === 'vi' ? 'active' : ''; ?>">VI</a>
                     <span>/</span>
-                    <a href="?lang=en" class="<?php echo $lang === 'en' ? 'active' : ''; ?>">EN</a>
+                    <a href="?lang=en" rel="nofollow" class="<?php echo $lang === 'en' ? 'active' : ''; ?>">EN</a>
                 </div>
             </div>
         </div>
