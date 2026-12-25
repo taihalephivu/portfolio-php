@@ -1,7 +1,6 @@
 <?php
 $l  = $lang;
 $so = $profile['social'] ?? [];
-$experiences = $profile['experiences'][$l] ?? [];
 ?>
 
 <!-- ═══════════════ HERO ═══════════════ -->
@@ -102,36 +101,6 @@ $experiences = $profile['experiences'][$l] ?? [];
                     <div class="stat-label"><?php echo $l === 'vi' ? 'Cam kết chất lượng' : 'Quality Commitment'; ?></div>
                 </div>
             </div>
-        </div>
-    </div>
-</section>
-
-<!-- ═══════════════ EXPERIENCE / CV ═══════════════ -->
-<section id="experience" style="background: var(--bg-alt);">
-    <div class="container">
-        <div class="section-header reveal">
-            <h2 class="section-title"><?php echo $t['exp_title']; ?></h2>
-        </div>
-        <div class="timeline-wrapper">
-            <?php foreach ($experiences as $exp): ?>
-            <div class="card timeline-item reveal">
-                <span class="exp-type <?php echo $exp['type'] === 'education' ? 'edu' : 'work'; ?>">
-                    <?php echo $exp['type'] === 'education' ? '🎓 ' . ($l === 'vi' ? 'Học tập' : 'Education') : '💼 ' . ($l === 'vi' ? 'Làm việc' : 'Work'); ?>
-                </span>
-                <h3 class="exp-title"><?php echo htmlspecialchars($exp['title']); ?></h3>
-                <p class="exp-meta">
-                    <?php echo htmlspecialchars($exp['company']); ?>
-                    &nbsp;|&nbsp;
-                    <span><?php echo htmlspecialchars($exp['period']); ?></span>
-                </p>
-                <p class="exp-desc"><?php echo htmlspecialchars($exp['desc']); ?></p>
-            </div>
-            <?php endforeach; ?>
-        </div>
-        <div style="margin-top: 40px; text-align: center;">
-            <a href="<?php echo $base; ?>/cv" class="btn btn-yellow">
-                <?php echo $t['cv_download']; ?>
-            </a>
         </div>
     </div>
 </section>
