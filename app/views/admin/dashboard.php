@@ -108,7 +108,7 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
             <div class="admin-card-header">
                 <h2 class="admin-card-title"><?php echo $isVI ? 'Bài viết gần đây' : 'Recent Posts'; ?></h2>
                 <a href="<?php echo $base; ?>/admin/posts" class="admin-btn admin-btn-secondary admin-btn-sm">
-                    <?php echo $isVI ? 'Xem tất cả →' : 'View all →'; ?>
+                    <?php echo $isVI ? 'Xem tất cả' : 'View all'; ?>
                 </a>
             </div>
             <div class="admin-table-wrap">
@@ -199,7 +199,7 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
                 <div class="admin-card-header" style="margin-bottom: 12px;">
                     <h2 class="admin-card-title"><?php echo $isVI ? 'Tin nhắn gần đây' : 'Recent Messages'; ?></h2>
                     <a href="<?php echo $base; ?>/admin/chat" class="admin-btn admin-btn-secondary admin-btn-sm">
-                        <?php echo $isVI ? 'Mở Chat →' : 'Open →'; ?>
+                        <?php echo $isVI ? 'Mở Chat' : 'Open'; ?>
                     </a>
                 </div>
                 <?php if (empty($recentSessions)): ?>

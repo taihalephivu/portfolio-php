@@ -27,14 +27,14 @@ $tones = [
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/books" class="admin-btn admin-btn-secondary">
-            ← <?php echo $isVI ? 'Tủ sách' : 'Back'; ?>
+            <?php echo $isVI ? 'Tủ sách' : 'Back'; ?>
         </a>
         <a href="<?php echo (!$isNew && !empty($book['slug'])) ? htmlspecialchars($base . '/ebook/' . rawurlencode($book['slug']) . (($book['published'] ?? false) ? '' : '?preview=1')) : '#'; ?>"
            target="_blank"
            class="admin-btn admin-btn-secondary"
            id="view-book-btn"
            <?php echo ($isNew || empty($book['slug'])) ? 'hidden' : ''; ?>>
-            <?php echo $isVI ? 'Xem trang ↗' : 'View ↗'; ?>
+            <?php echo $isVI ? 'Xem trang' : 'View'; ?>
         </a>
         <button type="submit" form="book-editor-form" class="admin-btn admin-btn-primary" id="save-book-btn">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>

@@ -12,7 +12,7 @@ $maskedTokenHint = $hasToken
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/books" class="admin-btn admin-btn-secondary">
-            ← <?php echo $isVI ? 'Tủ sách' : 'Bookshelf'; ?>
+            <?php echo $isVI ? 'Tủ sách' : 'Bookshelf'; ?>
         </a>
         <button type="submit" form="tg-config-form" class="admin-btn admin-btn-primary">
             <?php echo $isVI ? 'Lưu cấu hình' : 'Save Settings'; ?>
@@ -190,7 +190,7 @@ $maskedTokenHint = $hasToken
                         html += `<div style="margin-top:6px; padding-left:10px; display:flex; flex-direction:column; gap:6px;">`;
                         c.topics.forEach(t => {
                             html += `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                                <span>↳ <strong>${esc(t.name)}</strong> (<code>${t.thread_id}</code>)</span>
+                                <span><strong>${esc(t.name)}</strong> (<code>${t.thread_id}</code>)</span>
                                 <span style="display:inline-flex; gap:4px; flex-wrap:wrap;">
                                     <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" data-set-topic="tg-cover-thread" data-tid="${t.thread_id}" data-cid="${esc(c.chat_id)}">Ảnh bìa</button>
                                     <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" data-set-topic="tg-file-thread" data-tid="${t.thread_id}" data-cid="${esc(c.chat_id)}">File sách</button>

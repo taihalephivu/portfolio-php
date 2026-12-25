@@ -68,7 +68,7 @@
 
         <div style="margin-top: 22px; text-align: center;">
             <a href="<?php echo $base; ?>/" style="color: var(--adm-text-3); font-size: 0.84rem; display:inline-flex; align-items:center; gap:6px;">
-                ← <?php echo htmlspecialchars($t['nav_home']); ?>
+                <?php echo htmlspecialchars($t['nav_home']); ?>
             </a>
         </div>
     </div>

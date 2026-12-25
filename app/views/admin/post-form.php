@@ -11,11 +11,11 @@ $curMediaId = (int)($post['image_media_id'] ?? 0);
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/posts" class="admin-btn admin-btn-secondary">
-            ← <?php echo $isVI ? 'Danh sách' : 'Back'; ?>
+            <?php echo $isVI ? 'Danh sách' : 'Back'; ?>
         </a>
         <?php if (!$isNew && !empty($post['slug'])): ?>
         <a href="<?php echo $base; ?>/blog/<?php echo urlencode($post['slug']); ?>" target="_blank" class="admin-btn admin-btn-secondary">
-            <?php echo $isVI ? 'Xem bài ↗' : 'View ↗'; ?>
+            <?php echo $isVI ? 'Xem bài' : 'View'; ?>
         </a>
         <?php endif; ?>
         <button type="submit" form="post-editor-form" class="admin-btn admin-btn-primary" id="save-post-btn">

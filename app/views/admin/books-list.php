@@ -14,7 +14,7 @@ $statusMap  = [
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/ebook" target="_blank" class="admin-btn admin-btn-secondary">
-            <?php echo $isVI ? 'Xem tủ sách ↗' : 'View Shelf ↗'; ?>
+            <?php echo $isVI ? 'Xem tủ sách' : 'View Shelf'; ?>
         </a>
         <a href="<?php echo $base; ?>/admin/telegram" class="admin-btn admin-btn-secondary">
             Telegram
