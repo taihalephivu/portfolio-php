@@ -153,7 +153,7 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
         </div>
 
         <!-- Right column: Quick Actions + Recent Chats -->
-        <div style="display:flex; flex-direction:column; gap:20px;">
+        <div style="display:flex; flex-direction:column; gap:12px;">
             <div class="admin-card">
                 <div class="admin-card-header" style="margin-bottom: 14px;">
                     <h2 class="admin-card-title"><?php echo $isVI ? 'Lối tắt nhanh' : 'Quick Actions'; ?></h2>

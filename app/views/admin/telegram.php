@@ -56,7 +56,7 @@ $maskedTokenHint = $hasToken
                 </div>
 
                 <!-- Auto-discovery results box -->
-                <div id="discover-box" style="display:none; padding: 12px 14px; border: 1px solid var(--adm-border-strong); background: var(--adm-surface-2); margin-bottom: 16px; font-size: 0.84rem;"></div>
+                <div id="discover-box" style="display:none; padding: 10px 12px; border: 1px solid var(--adm-border-strong); background: var(--adm-surface-2); margin-bottom: 12px; font-size: 0.84rem;"></div>
 
                 <div class="field">
                     <label for="tg-api-base">API Base URL</label>
@@ -68,7 +68,7 @@ $maskedTokenHint = $hasToken
                     <input type="text" id="tg-chat-id" name="chat_id" value="<?php echo htmlspecialchars($tg['chat_id'] ?? ''); ?>" required placeholder="-1001234567890">
                 </div>
 
-                <div class="adm-grid-3" style="margin-bottom: 16px;">
+                <div class="adm-grid-3" style="margin-bottom: 12px;">
                     <div class="field" style="margin-bottom: 0;">
                         <label for="tg-cover-thread">Topic Ảnh bìa</label>
                         <input type="number" id="tg-cover-thread" name="cover_thread_id" min="0" value="<?php echo (int)($tg['cover_thread_id'] ?? 0) ?: ''; ?>" placeholder="0">
@@ -100,7 +100,7 @@ $maskedTokenHint = $hasToken
             <div class="admin-card">
                 <div class="profile-section-title" style="margin-bottom: 12px;"><?php echo $isVI ? 'Trạng thái' : 'Status'; ?></div>
 
-                <div style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem; margin-bottom: 16px;">
+                <div style="display:flex; flex-direction:column; gap:8px; font-size:0.86rem; margin-bottom: 12px;">
                     <div style="display:flex; justify-content:space-between; padding-bottom:6px; border-bottom:1px solid var(--adm-border);">
                         <span style="color:var(--adm-text-3);">Kết nối</span>
                         <strong><?php echo ($hasToken && !empty($tg['chat_id'])) ? 'Đã cấu hình' : 'Chưa cấu hình'; ?></strong>

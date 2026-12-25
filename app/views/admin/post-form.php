@@ -85,7 +85,7 @@ $isNew = empty($post);
             </div>
 
             <!-- Right: Settings & Media -->
-            <div style="display:flex; flex-direction:column; gap:18px;">
+            <div style="display:flex; flex-direction:column; gap:12px;">
                 <div class="admin-card">
                     <div class="profile-section-title" style="margin-bottom: 14px;"><?php echo $isVI ? 'Cài đặt xuất bản' : 'Publishing'; ?></div>
 

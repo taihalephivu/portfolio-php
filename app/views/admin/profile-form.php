@@ -49,7 +49,7 @@ $isVI        = $lang === 'vi';
 
         <!-- ═══════════ TAB 1: BASIC & SOCIAL ═══════════ -->
         <div class="admin-tab-panel active" id="ptab-basic">
-            <div style="display:flex; flex-direction:column; gap:20px;">
+            <div style="display:flex; flex-direction:column; gap:12px;">
                 <div class="admin-card">
                     <div class="profile-section-title"><?php echo $isVI ? 'Thông tin cơ bản' : 'Basic Information'; ?></div>
                     <div class="form-grid">

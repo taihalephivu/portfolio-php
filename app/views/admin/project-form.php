@@ -38,7 +38,7 @@ $isNew = empty($project);
         <?php echo Auth::csrfField(); ?>
         <div class="admin-form-layout">
             <!-- Left: Main Info -->
-            <div style="display:flex; flex-direction:column; gap:18px;">
+            <div style="display:flex; flex-direction:column; gap:12px;">
                 <div class="admin-card">
                     <div class="admin-tabs" id="proj-lang-tabs">
                         <button type="button" class="admin-tab-btn active" data-tab="vi">Tiếng Việt (VI)</button>
@@ -101,7 +101,7 @@ $isNew = empty($project);
             </div>
 
             <!-- Right: Display Settings & Cover -->
-            <div style="display:flex; flex-direction:column; gap:18px;">
+            <div style="display:flex; flex-direction:column; gap:12px;">
                 <div class="admin-card">
                     <div class="profile-section-title" style="margin-bottom: 14px;"><?php echo $isVI ? 'Hiển thị' : 'Visibility'; ?></div>
 
