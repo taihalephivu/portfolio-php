@@ -532,13 +532,9 @@ class AdminController extends BaseController
                                 if (function_exists('fastcgi_finish_request')) {
                                     fastcgi_finish_request();
                                 }
-                                if (!$deferBackup) {
-                                    $this->maybeAutoBackupSqlite('book-save');
-                                }
                                 exit;
                             }
 
-                            $this->maybeAutoBackupSqlite('book-save');
                             if (!$id) {
                                 $this->redirect('admin/books/' . $newBook['id'] . '/edit?success=1');
                                 return;
@@ -651,7 +647,6 @@ class AdminController extends BaseController
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
         }
-        $this->maybeAutoBackupSqlite('book-media');
         exit;
     }
 
@@ -670,7 +665,6 @@ class AdminController extends BaseController
                 TelegramStorage::deleteStoredFile((int)$book['book_file_id']);
             }
             DataStore::deleteBook($id);
-            $this->maybeAutoBackupSqlite('book-delete');
         }
         $this->redirect('admin/books');
     }
