@@ -1,7 +1,3 @@
-<?php
-$adminName = Auth::user() ?: 'Admin';
-$avatarLetter = strtoupper(mb_substr($adminName, 0, 1, 'UTF-8'));
-?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars($lang); ?>">
 <head>
@@ -36,14 +32,6 @@ $avatarLetter = strtoupper(mb_substr($adminName, 0, 1, 'UTF-8'));
             <button type="button" class="admin-sidebar-close" onclick="toggleAdminSidebar(false)" aria-label="Close menu">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
-        </div>
-
-        <div class="admin-sidebar-user">
-            <div class="admin-avatar"><?php echo htmlspecialchars($avatarLetter); ?></div>
-            <div class="admin-user-meta">
-                <div class="admin-user-name"><?php echo htmlspecialchars($adminName); ?></div>
-                <div class="admin-user-role"><?php echo $lang === 'vi' ? 'Quản trị viên' : 'Administrator'; ?></div>
-            </div>
         </div>
 
         <div class="admin-nav-label"><?php echo $lang === 'vi' ? 'Quản lý' : 'Workspace'; ?></div>
