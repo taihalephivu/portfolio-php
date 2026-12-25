@@ -34,9 +34,6 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo htmlspecialchars($t['admin_dashboard']); ?></h1>
-        <span class="admin-topbar-sub">
-            <?php echo $isVI ? 'Tổng quan nội dung và hoạt động website' : 'Overview of your website content and activity'; ?> · <?php echo date('d/m/Y H:i'); ?>
-        </span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/books/new" class="admin-btn admin-btn-secondary">

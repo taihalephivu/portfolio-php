@@ -13,7 +13,6 @@ $catLabels = [
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo htmlspecialchars($t['admin_logs'] ?? ($isVI ? 'Nhật ký' : 'Activity Logs')); ?></h1>
-        <span class="admin-topbar-sub"><?php echo count($logs); ?> <?php echo $isVI ? 'mục gần nhất' : 'recent entries'; ?></span>
     </div>
     <div class="admin-topbar-actions">
         <?php if (!empty($logs)): ?>

@@ -7,9 +7,6 @@ $isVI        = $lang === 'vi';
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo htmlspecialchars($t['admin_profile']); ?></h1>
-        <span class="admin-topbar-sub">
-            <?php echo $isVI ? 'Quản lý thông tin cá nhân, mạng xã hội, kỹ năng và kinh nghiệm CV' : 'Manage personal bio, social links, skills, and CV timeline'; ?>
-        </span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/cv" target="_blank" class="admin-btn admin-btn-secondary">

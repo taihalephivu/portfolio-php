@@ -8,9 +8,6 @@ $curMediaId = (int)($project['image_media_id'] ?? 0);
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo $isNew ? ($isVI ? 'Thêm dự án mới' : 'New Project') : ($isVI ? 'Sửa dự án' : 'Edit Project'); ?></h1>
-        <span class="admin-topbar-sub">
-            <?php echo $isNew ? ($isVI ? 'Thêm sản phẩm mới vào danh mục Portfolio' : 'Add a new project to your portfolio') : htmlspecialchars($project['title'][$lang] ?? $project['title']['vi'] ?? ''); ?>
-        </span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/projects" class="admin-btn admin-btn-secondary">

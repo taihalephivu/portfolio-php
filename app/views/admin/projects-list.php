@@ -6,9 +6,6 @@ $otherCount  = count($projects) - $pinnedCount;
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo htmlspecialchars($t['admin_projects']); ?></h1>
-        <span class="admin-topbar-sub">
-            <?php echo count($projects) . ' ' . ($isVI ? 'dự án' : 'projects') . ' · ' . $pinnedCount . ' ' . ($isVI ? 'đang ghim trang chủ' : 'pinned'); ?>
-        </span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/projects/new" class="admin-btn admin-btn-primary">

@@ -8,9 +8,6 @@ $curMediaId = (int)($post['image_media_id'] ?? 0);
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo $isNew ? ($isVI ? 'Viết bài mới' : 'New Post') : ($isVI ? 'Sửa bài viết' : 'Edit Post'); ?></h1>
-        <span class="admin-topbar-sub">
-            <?php echo $isNew ? ($isVI ? 'Tạo bài viết Markdown song ngữ VI / EN' : 'Create a bilingual Markdown post') : '/blog/' . htmlspecialchars($post['slug'] ?? ''); ?>
-        </span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/posts" class="admin-btn admin-btn-secondary">

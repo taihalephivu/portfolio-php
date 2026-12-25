@@ -5,9 +5,6 @@ $activeSession = ($activeClient && isset($sessions[$activeClient])) ? $sessions[
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo htmlspecialchars($t['admin_chat'] ?? 'Chat'); ?></h1>
-        <span class="admin-topbar-sub">
-            <?php echo count($sessions) . ' ' . ($isVI ? 'cuộc trò chuyện với khách truy cập' : 'visitor conversations'); ?>
-        </span>
     </div>
 </div>
 

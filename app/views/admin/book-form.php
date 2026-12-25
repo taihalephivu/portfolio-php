@@ -24,7 +24,6 @@ $tones = [
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1 id="book-page-heading"><?php echo $isNew ? ($isVI ? 'Thêm sách mới' : 'Add Book') : ($isVI ? 'Chỉnh sửa sách' : 'Edit Book'); ?></h1>
-        <span class="admin-topbar-sub" id="book-page-sub"><?php echo $isNew ? '' : '/ebook/' . htmlspecialchars($book['slug'] ?? ''); ?></span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/books" class="admin-btn admin-btn-secondary">

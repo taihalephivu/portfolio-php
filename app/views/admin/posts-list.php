@@ -6,9 +6,6 @@ $draftCount = count($posts) - $pubCount;
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo htmlspecialchars($t['admin_posts']); ?></h1>
-        <span class="admin-topbar-sub">
-            <?php echo count($posts) . ' ' . ($isVI ? 'bài viết' : 'posts') . ' · ' . $pubCount . ' ' . ($isVI ? 'xuất bản' : 'published') . ' · ' . $draftCount . ' ' . ($isVI ? 'nháp' : 'drafts'); ?>
-        </span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/posts/new" class="admin-btn admin-btn-primary">

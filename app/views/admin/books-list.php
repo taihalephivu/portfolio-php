@@ -11,9 +11,6 @@ $statusMap  = [
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1><?php echo $isVI ? 'Tủ sách' : 'Bookshelf'; ?></h1>
-        <span class="admin-topbar-sub">
-            <?php echo count($books) . ' ' . ($isVI ? 'cuốn' : 'books') . ' · ' . $pubCount . ' ' . ($isVI ? 'công khai' : 'public') . ' · ' . $draftCount . ' ' . ($isVI ? 'nháp' : 'drafts'); ?>
-        </span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/ebook" target="_blank" class="admin-btn admin-btn-secondary">
