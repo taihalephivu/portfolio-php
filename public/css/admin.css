@@ -1731,3 +1731,187 @@ a.admin-btn-danger:hover,
         padding-right: 8px !important;
     }
 }
+
+
+/* ── Inline Background Book Upload Progress ─────────────────── */
+.bk-progress-slot {
+    margin-top: 6px;
+    max-width: 340px;
+}
+
+.bk-prog-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.74rem;
+    color: var(--adm-text-2);
+    margin-bottom: 4px;
+}
+
+.bk-prog-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bk-progress-slot.error .bk-prog-label {
+    color: var(--adm-err-fg);
+}
+
+.bk-progress-slot.done .bk-prog-label {
+    color: var(--adm-ok-fg);
+    font-weight: 600;
+}
+
+.bk-prog-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.bk-prog-pct {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--adm-text);
+}
+
+.bk-prog-action {
+    border: 1px solid var(--adm-border-strong);
+    background: var(--adm-surface);
+    color: var(--adm-text-2);
+    padding: 1px 6px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.bk-prog-action:hover {
+    background: var(--adm-surface-2);
+    color: var(--adm-text);
+    border-color: var(--adm-primary);
+}
+
+.bk-prog-track {
+    height: 4px;
+    width: 100%;
+    background: var(--adm-surface-2);
+    border: 1px solid var(--adm-border);
+    overflow: hidden;
+}
+
+.bk-prog-fill {
+    height: 100%;
+    background: var(--adm-primary);
+    transition: width 0.14s linear;
+}
+
+.bk-prog-fill.done { background: var(--adm-ok-fg); }
+.bk-prog-fill.err  { background: var(--adm-err-fg); }
+
+@media (max-width: 680px) {
+    .bk-progress-slot {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+/* Sidebar active upload count badge */
+.adm-nav-upload-badge {
+    margin-left: auto;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--adm-primary);
+    color: var(--adm-primary-fg);
+}
+
+/* Floating compact pill when user leaves /admin/books while uploading */
+.adm-upload-pill {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 168px;
+    padding: 9px 12px;
+    border: 1px solid var(--adm-border-strong);
+    background: var(--adm-surface);
+    color: var(--adm-text);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
+.adm-upload-pill:hover {
+    border-color: var(--adm-primary);
+}
+
+.adm-upload-pill-bar {
+    height: 3px;
+    width: 100%;
+    background: var(--adm-surface-2);
+    display: block;
+}
+
+.adm-upload-pill-bar > span {
+    height: 100%;
+    display: block;
+    background: var(--adm-primary);
+    transition: width 0.14s linear;
+}
+
+/* Sharp monochrome toast notifications */
+.adm-toast-wrap {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    max-width: calc(100vw - 28px);
+}
+
+.adm-toast {
+    padding: 9px 14px;
+    border: 1px solid var(--adm-border-strong);
+    background: var(--adm-surface);
+    color: var(--adm-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.adm-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.adm-toast.ok {
+    border-color: var(--adm-ok-bd);
+    color: var(--adm-ok-fg);
+    background: var(--adm-ok-bg);
+}
+
+.adm-toast.err {
+    border-color: var(--adm-err-bd);
+    color: var(--adm-err-fg);
+    background: var(--adm-err-bg);
+}

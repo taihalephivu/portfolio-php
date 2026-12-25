@@ -244,31 +244,10 @@ $tones = [
     </form>
 </div>
 
-<!-- Unified Save Progress Overlay -->
-<div id="save-overlay" hidden style="position:fixed; inset:0; z-index:200; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:16px;">
-    <div class="admin-card" style="width:100%; max-width:440px; border:1px solid var(--adm-border-strong); background:var(--adm-surface); padding:22px 24px;">
-        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:8px;">
-            <strong id="save-modal-title" style="font-size:1rem;">Đang lưu sách...</strong>
-            <span id="save-modal-pct" style="font-size:0.95rem; font-weight:700; font-variant-numeric:tabular-nums;">0%</span>
-        </div>
-        <div id="save-modal-step" style="font-size:0.84rem; color:var(--adm-text-2); margin-bottom:14px; word-break:break-word;">
-            Đang kiểm tra thông tin...
-        </div>
-        <div style="height:8px; width:100%; background:var(--adm-surface-2); border:1px solid var(--adm-border); overflow:hidden;">
-            <div id="save-modal-bar" style="height:100%; width:0%; background:var(--adm-primary); transition:width 0.12s linear;"></div>
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
-            <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" id="save-cancel-btn">Hủy</button>
-            <button type="button" class="admin-btn admin-btn-primary admin-btn-sm" id="save-close-btn" hidden>Đóng</button>
-        </div>
-    </div>
-</div>
-
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/theme/toastui-editor-dark.min.css">
 <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
 <style>
-    #save-overlay[hidden] { display: none !important; }
     .toastui-editor-defaultUI { border: 1px solid var(--adm-border) !important; border-radius: 0 !important; font-family: inherit; max-width: 100%; }
     .toastui-editor-defaultUI .toastui-editor-ww-container,
     .toastui-editor-defaultUI .toastui-editor-md-container { background-color: var(--adm-input-bg) !important; }
@@ -442,41 +421,28 @@ $tones = [
         removeFileBtn.hidden = true;
     });
 
-    // ── Unified Save Book Pipeline with Real-Time % Progress ──────────────────
-    const form           = document.getElementById('book-editor-form');
-    const saveBtn        = document.getElementById('save-book-btn');
-    const saveBtnBottom  = document.getElementById('save-book-btn-bottom');
-    const overlay        = document.getElementById('save-overlay');
-    const modalTitle     = document.getElementById('save-modal-title');
-    const modalPct       = document.getElementById('save-modal-pct');
-    const modalStep      = document.getElementById('save-modal-step');
-    const modalBar       = document.getElementById('save-modal-bar');
-    const cancelBtn      = document.getElementById('save-cancel-btn');
-    const closeBtn       = document.getElementById('save-close-btn');
-    const successAlert   = document.getElementById('live-success-alert');
-    const successText    = document.getElementById('live-success-text');
-    const errorAlert     = document.getElementById('live-error-alert');
-    const errorText      = document.getElementById('live-error-text');
+    // ── Save Book -> Redirect to /admin/books & upload files in background ───
+    const form          = document.getElementById('book-editor-form');
+    const saveBtn       = document.getElementById('save-book-btn');
+    const saveBtnText   = document.getElementById('save-book-btn-text');
+    const saveBtnBottom = document.getElementById('save-book-btn-bottom');
+    const errorAlert    = document.getElementById('live-error-alert');
+    const errorText     = document.getElementById('live-error-text');
+    const successAlert  = document.getElementById('live-success-alert');
 
-    let savingActive   = false;
-    let abortRequested = false;
-    let activeXhr      = null;
-    let activeToken    = '';
+    let submitting = false;
 
-    function setProgress(pct, stepText) {
-        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
-        modalPct.textContent = clamped + '%';
-        modalBar.style.width = clamped + '%';
-        if (stepText) modalStep.textContent = stepText;
-    }
-
-    function fileFingerprint(file) {
-        return 'tg_up_' + [file.name, file.size, file.lastModified].join('_');
+    function setSavingState(busy) {
+        submitting = busy;
+        if (saveBtn) saveBtn.disabled = busy;
+        if (saveBtnBottom) saveBtnBottom.disabled = busy;
+        if (saveBtnText) saveBtnText.textContent = busy ? 'Đang lưu...' : 'Lưu sách';
     }
 
     async function postJson(path, payload) {
         const res = await fetch(BASE + path, {
             method: 'POST',
+            credentials: 'same-origin',
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
@@ -484,267 +450,95 @@ $tones = [
             },
             body: JSON.stringify(Object.assign({ csrf_token: CSRF }, payload))
         });
-        const json = await res.json();
-        if (!res.ok || !json.ok) {
-            throw new Error(json.error || ('HTTP ' + res.status));
+        let json = null;
+        try { json = await res.json(); } catch (_) {}
+        if (!res.ok || !json || !json.ok) {
+            throw new Error((json && json.error) || ('HTTP ' + res.status));
         }
         return json;
     }
 
-    function xhrPostFormData(path, formData, onBytesProgress) {
-        return new Promise((resolve, reject) => {
-            if (abortRequested) {
-                reject(new Error('Đã hủy lưu sách.'));
-                return;
-            }
-            const xhr = new XMLHttpRequest();
-            activeXhr = xhr;
-            xhr.open('POST', BASE + path, true);
-            xhr.setRequestHeader('Accept', 'application/json');
-            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-            xhr.setRequestHeader('X-CSRF-Token', CSRF);
-
-            if (xhr.upload && typeof onBytesProgress === 'function') {
-                xhr.upload.onprogress = evt => {
-                    if (evt.lengthComputable) {
-                        onBytesProgress(evt.loaded, evt.total);
-                    }
-                };
-            }
-
-            xhr.onload = () => {
-                activeXhr = null;
-                let json = null;
-                try { json = JSON.parse(xhr.responseText); } catch (_) {}
-                if (xhr.status >= 200 && xhr.status < 300 && json && json.ok) {
-                    resolve(json);
-                } else {
-                    reject(new Error((json && json.error) || ('Lỗi máy chủ (HTTP ' + xhr.status + ')')));
-                }
-            };
-            xhr.onerror = () => {
-                activeXhr = null;
-                reject(new Error('Mất kết nối mạng trong lúc tải lên.'));
-            };
-            xhr.onabort = () => {
-                activeXhr = null;
-                reject(new Error('Đã hủy lưu sách.'));
-            };
-            xhr.send(formData);
-        });
-    }
-
-    async function uploadBookChunkWithRetry(token, idx, blob, onChunkLoaded) {
-        let lastErr = null;
-        for (let attempt = 1; attempt <= 3; attempt++) {
-            if (abortRequested) throw new Error('Đã hủy lưu sách.');
-            try {
-                const fd = new FormData();
-                fd.append('csrf_token', CSRF);
-                fd.append('token', token);
-                fd.append('chunk_index', String(idx));
-                fd.append('chunk', blob, 'chunk_' + idx + '.bin');
-                const res = await xhrPostFormData('/admin/telegram/upload-chunk', fd, loaded => {
-                    onChunkLoaded(Math.min(blob.size, loaded));
-                });
-                return res.data;
-            } catch (err) {
-                lastErr = err;
-                if (abortRequested) throw err;
-                onChunkLoaded(0);
-                await new Promise(r => setTimeout(r, 1200 * attempt));
-            }
-        }
-        throw lastErr;
-    }
-
     form?.addEventListener('submit', async e => {
         e.preventDefault();
-        if (savingActive) return;
+        if (submitting) return;
 
         document.getElementById('book_content').value = editor.getMarkdown();
         const titleVal = (titleIn?.value || '').trim();
         const slugVal  = (slugIn?.value || '').trim();
+        const hasPendingFiles = Boolean(pendingCoverFile || pendingBookFile);
 
         successAlert.style.display = 'none';
         errorAlert.style.display   = 'none';
-
-        savingActive   = true;
-        abortRequested = false;
-        activeToken    = '';
-        if (saveBtn) saveBtn.disabled = true;
-        if (saveBtnBottom) saveBtnBottom.disabled = true;
-
-        modalTitle.textContent = 'Đang lưu sách...';
-        closeBtn.hidden  = true;
-        cancelBtn.hidden = false;
-        overlay.hidden   = false;
-
-        const coverBytes = pendingCoverFile ? pendingCoverFile.size : 0;
-        const ebookBytes = pendingBookFile ? pendingBookFile.size : 0;
-        const totalUploadBytes = coverBytes + ebookBytes;
-        const needsTelegram = totalUploadBytes > 0;
-        let completedUploadBytes = 0;
-
-        function updateWeightedUploadProgress(inFlightBytes, label) {
-            if (totalUploadBytes <= 0) return;
-            const ratio = Math.min(1, (completedUploadBytes + inFlightBytes) / totalUploadBytes);
-            // Map file upload bytes smoothly across 4% -> 94%
-            setProgress(4 + ratio * 90, label);
-        }
+        setSavingState(true);
 
         try {
-            // 1. Fast preflight validation before uploading any bytes
-            setProgress(totalUploadBytes > 0 ? 2 : 25, 'Đang kiểm tra thông tin sách...');
+            // 1. Validate title, unique slug & Telegram config before creating record
             await postJson('/admin/books/preflight', {
                 id: currentBookId,
                 title: titleVal,
                 slug: slugVal,
-                needs_telegram: needsTelegram
+                needs_telegram: hasPendingFiles
             });
 
-            // 2. Upload pending cover image (if user selected a new cover)
-            if (pendingCoverFile) {
-                const fd = new FormData();
-                fd.append('csrf_token', CSRF);
-                fd.append('cover', pendingCoverFile);
-
-                updateWeightedUploadProgress(0, `Đang tải ảnh bìa...`);
-                const covRes = await xhrPostFormData('/admin/telegram/upload-cover', fd, loaded => {
-                    const phaseBytes = Math.min(coverBytes, loaded) * 0.45;
-                    updateWeightedUploadProgress(phaseBytes, 'Đang tải ảnh bìa...');
-                });
-
-                completedUploadBytes += coverBytes;
-                coverMediaIn.value = covRes.data.id;
-                coverUrlIn.value = '';
-                revokeCoverPreviewUrl();
-                renderCoverPreview(covRes.data.url);
-                coverPendingMsg.textContent = `${covRes.data.filename} (${covRes.data.size_human})`;
-                pendingCoverFile = null;
-            }
-
-            // 3. Upload pending book file in chunks
-            if (pendingBookFile) {
-                const file  = pendingBookFile;
-                const fpKey = fileFingerprint(file);
-                const savedToken = localStorage.getItem(fpKey) || '';
-
-                updateWeightedUploadProgress(0, 'Đang tải file sách...');
-                const initRes = await postJson('/admin/telegram/upload-init', {
-                    filename: file.name,
-                    mime: file.type || 'application/octet-stream',
-                    size: file.size,
-                    resume_token: savedToken
-                });
-
-                const init = initRes.data;
-                activeToken = init.token;
-                localStorage.setItem(fpKey, activeToken);
-
-                const chunkSize   = init.chunk_size;
-                const totalChunks = init.total_chunks;
-                const doneSet     = new Set((init.uploaded_chunks || []).map(Number));
-
-                for (let i = 0; i < totalChunks; i++) {
-                    if (abortRequested) throw new Error('Đã hủy lưu sách.');
-                    const start = i * chunkSize;
-                    const end   = Math.min(file.size, start + chunkSize);
-                    const sliceSize = end - start;
-
-                    if (doneSet.has(i)) {
-                        completedUploadBytes += sliceSize;
-                        updateWeightedUploadProgress(0, 'Đang tải file sách...');
-                        continue;
-                    }
-
-                    const stepLbl = totalChunks > 1
-                        ? `Đang tải file sách (${i + 1}/${totalChunks})...`
-                        : 'Đang tải file sách...';
-
-                    updateWeightedUploadProgress(0, stepLbl);
-                    await uploadBookChunkWithRetry(activeToken, i, file.slice(start, end), loaded => {
-                        updateWeightedUploadProgress(loaded * 0.45, stepLbl);
-                    });
-
-                    completedUploadBytes += sliceSize;
-                    updateWeightedUploadProgress(0, stepLbl);
-                }
-
-                setProgress(95, 'Đang hoàn tất...');
-                const doneRes = await postJson('/admin/telegram/upload-complete', { token: activeToken });
-                const done = doneRes.data;
-                localStorage.removeItem(fpKey);
-                activeToken = '';
-
-                bookFileIdIn.value = done.id;
-                attachedName.textContent = done.filename;
-                attachedMeta.textContent = `${done.size_human}`;
-                attachedBox.style.display = 'block';
-                removeFileBtn.hidden = false;
-                pendingBookFile = null;
-            }
-
-            // 4. Save book record
-            setProgress(97, 'Đang lưu sách...');
+            // 2. Save book record immediately (defer backup until background uploads attach)
             const saveEndpoint = currentBookId > 0
                 ? `/admin/books/${currentBookId}/edit`
                 : '/admin/books/new';
             const formFd = new FormData(form);
-            const saved = await xhrPostFormData(saveEndpoint, formFd);
-
-            // 5. Done -> 100% + Update page state seamlessly
-            currentBookId = saved.id;
-            history.replaceState(null, '', saved.edit_url);
-            document.getElementById('book-page-heading').textContent = 'Chỉnh sửa sách';
-            document.getElementById('book-page-sub').textContent = '/ebook/' + saved.slug;
-
-            const viewBtn = document.getElementById('view-book-btn');
-            if (viewBtn) {
-                viewBtn.href = saved.view_url;
-                viewBtn.hidden = false;
+            if (hasPendingFiles) {
+                formFd.append('defer_backup', '1');
             }
 
-            cancelBtn.hidden = true;
-            modalTitle.textContent = '✓ ' + (saved.message || 'Lưu sách thành công!');
-            setProgress(100, 'Hoàn tất.');
+            const res = await fetch(BASE + saveEndpoint, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-Token': CSRF
+                },
+                body: formFd
+            });
+            let saved = null;
+            try { saved = await res.json(); } catch (_) {}
+            if (!res.ok || !saved || !saved.ok) {
+                throw new Error((saved && saved.error) || ('HTTP ' + res.status));
+            }
 
-            successText.textContent = saved.message || 'Lưu sách thành công!';
-            successAlert.style.display = '';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const coverToUpload = pendingCoverFile;
+            const fileToUpload  = pendingBookFile;
+            pendingCoverFile = null;
+            pendingBookFile  = null;
+            revokeCoverPreviewUrl();
 
-            setTimeout(() => {
-                if (!savingActive) overlay.hidden = true;
-            }, 850);
+            // 3. Hand off files to persistent background queue & return to /admin/books immediately
+            if (coverToUpload || fileToUpload) {
+                if (window.AdminCore) {
+                    window.AdminCore.enqueueBookUpload({
+                        bookId: saved.id,
+                        title: saved.title || titleVal,
+                        slug: saved.slug || slugVal,
+                        coverFile: coverToUpload,
+                        bookFile: fileToUpload,
+                        csrfToken: CSRF
+                    });
+                }
+            } else if (window.AdminCore) {
+                window.AdminCore.toast(saved.message || 'Lưu sách thành công!', 'ok');
+            }
+
+            const targetUrl = saved.books_url || (BASE + '/admin/books');
+            if (window.AdminCore) {
+                await window.AdminCore.navigate(targetUrl);
+            } else {
+                location.href = targetUrl;
+            }
         } catch (err) {
-            cancelBtn.hidden = true;
-            closeBtn.hidden  = false;
-            modalTitle.textContent = '✗ Không thể lưu sách';
-            modalStep.textContent  = err.message;
-            errorText.textContent  = err.message;
+            setSavingState(false);
+            errorText.textContent = err.message || 'Không thể lưu sách.';
             errorAlert.style.display = '';
-        } finally {
-            savingActive = false;
-            if (saveBtn) saveBtn.disabled = false;
-            if (saveBtnBottom) saveBtnBottom.disabled = false;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-    });
-
-    cancelBtn?.addEventListener('click', async () => {
-        abortRequested = true;
-        if (activeXhr) {
-            try { activeXhr.abort(); } catch (_) {}
-        }
-        if (activeToken) {
-            const tok = activeToken;
-            activeToken = '';
-            try { await postJson('/admin/telegram/upload-abort', { token: tok }); } catch (_) {}
-        }
-        overlay.hidden = true;
-    });
-
-    closeBtn?.addEventListener('click', () => {
-        overlay.hidden = true;
     });
 })();
 </script>

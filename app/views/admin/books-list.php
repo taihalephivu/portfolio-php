@@ -77,19 +77,20 @@ $statusMap  = [
                         $searchBlob = mb_strtolower(($b['title'] ?? '') . ' ' . ($b['author'] ?? '') . ' ' . ($b['category'] ?? '') . ' ' . ($b['slug'] ?? ''), 'UTF-8');
                         $viewUrl    = $base . '/ebook/' . rawurlencode($b['slug'] ?? '') . ($isPub ? '' : '?preview=1');
                     ?>
-                    <tr data-status="<?php echo htmlspecialchars($st); ?>"
+                    <tr data-book-id="<?php echo (int)$b['id']; ?>"
+                        data-status="<?php echo htmlspecialchars($st); ?>"
                         data-pub="<?php echo $isPub ? 'pub' : 'draft'; ?>"
                         data-search="<?php echo htmlspecialchars($searchBlob); ?>">
                         <td class="bk-col-book">
                             <div class="admin-item-cell">
                                 <?php if ($coverUrl !== ''): ?>
-                                    <img src="<?php echo htmlspecialchars($coverUrl); ?>" alt="" class="admin-thumb" loading="lazy">
+                                    <img src="<?php echo htmlspecialchars($coverUrl); ?>" alt="" class="admin-thumb" loading="lazy" data-bk-thumb>
                                 <?php else: ?>
-                                    <div class="admin-thumb-placeholder">
+                                    <div class="admin-thumb-placeholder" data-bk-thumb>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                                     </div>
                                 <?php endif; ?>
-                                <div>
+                                <div style="min-width:0; flex:1;">
                                     <div class="admin-cell-title"><?php echo htmlspecialchars($b['title'] ?? ''); ?></div>
                                     <div class="admin-cell-sub">
                                         <?php echo htmlspecialchars($b['author'] ?? '—'); ?>
@@ -97,6 +98,7 @@ $statusMap  = [
                                             · <?php echo str_repeat('★', (int)$b['rating']); ?>
                                         <?php endif; ?>
                                     </div>
+                                    <div class="bk-progress-slot" data-bk-progress="<?php echo (int)$b['id']; ?>" hidden></div>
                                 </div>
                             </div>
                         </td>
@@ -110,7 +112,7 @@ $statusMap  = [
                         <td class="bk-col-status" style="white-space:nowrap;">
                             <?php echo htmlspecialchars($statusMap[$st] ?? $st); ?>
                         </td>
-                        <td class="bk-col-file" style="white-space:nowrap; font-size:0.82rem;">
+                        <td class="bk-col-file" data-bk-file style="white-space:nowrap; font-size:0.82rem;">
                             <?php if ($tgFile): ?>
                                 <span class="admin-badge tag" title="<?php echo htmlspecialchars($tgFile['filename']); ?>">
                                     <?php echo htmlspecialchars(strtoupper(pathinfo($tgFile['filename'], PATHINFO_EXTENSION) ?: 'FILE')); ?>

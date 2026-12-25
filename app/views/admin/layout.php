@@ -104,6 +104,9 @@
 </div>
 
 <script>
+window.ADMIN_BASE = <?php echo json_encode($base); ?>;
+window.ADMIN_CSRF = <?php echo json_encode(Auth::csrfToken()); ?>;
+
 function toggleAdminSidebar(open) {
     const sb = document.getElementById('adm-sidebar');
     const bd = document.getElementById('adm-backdrop');
@@ -133,5 +136,6 @@ function toggleAdminSidebar(open) {
     });
 })();
 </script>
+<script src="<?php echo $this->asset('public/js/admin-core.js'); ?>"></script>
 </body>
 </html>

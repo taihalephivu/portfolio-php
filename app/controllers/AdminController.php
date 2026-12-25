@@ -58,8 +58,9 @@ class AdminController extends BaseController
             $path === '/books'                  => $this->booksList(),
             $path === '/books/preflight'        => $this->bookPreflight(),
             $path === '/books/new'              => $this->bookForm(null),
-            (bool)preg_match('#^/books/(\d+)/edit$#', $path, $m) => $this->bookForm((int)$m[1]),
-            (bool)preg_match('#^/books/(\d+)/delete$#', $path, $m) => $this->deleteBook((int)$m[1]),
+            (bool)preg_match('#^/books/(\d+)/edit$#', $path, $m)         => $this->bookForm((int)$m[1]),
+            (bool)preg_match('#^/books/(\d+)/attach-media$#', $path, $m) => $this->bookAttachMedia((int)$m[1]),
+            (bool)preg_match('#^/books/(\d+)/delete$#', $path, $m)       => $this->deleteBook((int)$m[1]),
             $path === '/telegram'               => $this->telegramSettings(),
             $path === '/telegram/discover'      => $this->telegramDiscover(),
             $path === '/telegram/test'          => $this->telegramTest(),
@@ -513,22 +514,27 @@ class AdminController extends BaseController
                             }
 
                             if ($wantsJson) {
+                                $deferBackup = !empty($_POST['defer_backup']);
                                 $msgText = $this->lang === 'vi' ? 'Lưu sách thành công!' : 'Book saved successfully!';
                                 http_response_code(200);
                                 header('Content-Type: application/json; charset=utf-8');
                                 echo json_encode([
-                                    'ok'       => true,
-                                    'id'       => $newBook['id'],
-                                    'slug'     => $newBook['slug'],
-                                    'edit_url' => $this->url('admin/books/' . $newBook['id'] . '/edit'),
-                                    'view_url' => $this->url('ebook/' . rawurlencode($newBook['slug'])) . ($published ? '' : '?preview=1'),
-                                    'message'  => $msgText,
+                                    'ok'        => true,
+                                    'id'        => $newBook['id'],
+                                    'title'     => $newBook['title'],
+                                    'slug'      => $newBook['slug'],
+                                    'edit_url'  => $this->url('admin/books/' . $newBook['id'] . '/edit'),
+                                    'books_url' => $this->url('admin/books'),
+                                    'view_url'  => $this->url('ebook/' . rawurlencode($newBook['slug'])) . ($published ? '' : '?preview=1'),
+                                    'message'   => $msgText,
                                 ], JSON_UNESCAPED_UNICODE);
                                 TelegramStorage::releaseSessionLock();
                                 if (function_exists('fastcgi_finish_request')) {
                                     fastcgi_finish_request();
                                 }
-                                $this->maybeAutoBackupSqlite('book-save');
+                                if (!$deferBackup) {
+                                    $this->maybeAutoBackupSqlite('book-save');
+                                }
                                 exit;
                             }
 
@@ -575,6 +581,78 @@ class AdminController extends BaseController
             'success'      => $success,
             'error'        => $error,
         ]);
+    }
+
+    private function bookAttachMedia(int $id): void
+    {
+        $body = $this->requireJsonPost();
+        $book = DataStore::getBookById($id);
+
+        $newCoverId = isset($body['cover_media_id']) ? max(0, (int)$body['cover_media_id']) : null;
+        $newFileId  = isset($body['book_file_id'])   ? max(0, (int)$body['book_file_id'])   : null;
+
+        if (!$book) {
+            if ($newCoverId) TelegramStorage::deleteStoredFile($newCoverId);
+            if ($newFileId)  TelegramStorage::deleteStoredFile($newFileId);
+            $this->json(['ok' => false, 'error' => 'Sách không tồn tại hoặc đã bị xóa.'], 404);
+        }
+
+        $oldCoverId = (int)($book['cover_media_id'] ?? 0);
+        $oldFileId  = (int)($book['book_file_id'] ?? 0);
+
+        if ($newCoverId !== null && $newCoverId > 0) {
+            $book['cover_media_id'] = $newCoverId;
+            $book['cover_url']      = '';
+        }
+        if ($newFileId !== null && $newFileId > 0) {
+            $book['book_file_id'] = $newFileId;
+        }
+
+        if (!DataStore::saveBook($book)) {
+            $this->json(['ok' => false, 'error' => 'Không thể cập nhật tệp đính kèm.'], 500);
+        }
+
+        if ($newCoverId !== null && $newCoverId > 0 && $oldCoverId > 0 && $oldCoverId !== $newCoverId) {
+            TelegramStorage::deleteStoredFile($oldCoverId);
+        }
+        if ($newFileId !== null && $newFileId > 0 && $oldFileId > 0 && $oldFileId !== $newFileId) {
+            TelegramStorage::deleteStoredFile($oldFileId);
+        }
+
+        $coverUrl = '';
+        if (!empty($book['cover_media_id'])) {
+            $coverUrl = $this->url('ebook/media/cover/' . (int)$book['cover_media_id']);
+        } elseif (!empty($book['cover_url'])) {
+            $coverUrl = trim((string)$book['cover_url']);
+        }
+
+        $fileLabel = '';
+        $fileName  = '';
+        if (!empty($book['book_file_id'])) {
+            $tgFile = DataStore::getTgFile((int)$book['book_file_id']);
+            if ($tgFile) {
+                $fileName  = $tgFile['filename'];
+                $ext       = strtoupper(pathinfo($fileName, PATHINFO_EXTENSION) ?: 'FILE');
+                $fileLabel = $ext . ' · ' . DataStore::formatBytes((int)$tgFile['size']);
+            }
+        }
+
+        http_response_code(200);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'ok'         => true,
+            'book_id'    => $id,
+            'cover_url'  => $coverUrl,
+            'file_name'  => $fileName,
+            'file_label' => $fileLabel,
+        ], JSON_UNESCAPED_UNICODE);
+
+        TelegramStorage::releaseSessionLock();
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
+        $this->maybeAutoBackupSqlite('book-media');
+        exit;
     }
 
     private function deleteBook(int $id): void
