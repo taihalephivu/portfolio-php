@@ -34,7 +34,7 @@ $catLabels = [
         <div class="admin-toolbar">
             <div class="admin-search-wrap">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="text" id="logs-search" class="admin-search-input" placeholder="<?php echo $isVI ? 'Tìm thao tác, nội dung, IP...' : 'Search action, detail, IP...'; ?>">
+                <input type="text" id="logs-search" class="admin-search-input" placeholder="<?php echo $isVI ? 'Tìm thao tác, nội dung...' : 'Search action, detail...'; ?>">
             </div>
             <div class="admin-filter-pills" id="logs-filter">
                 <button type="button" class="admin-filter-pill active" data-filter="all"><?php echo $isVI ? 'Tất cả' : 'All'; ?></button>
@@ -52,7 +52,6 @@ $catLabels = [
                         <th><?php echo $isVI ? 'Mục' : 'Category'; ?></th>
                         <th><?php echo $isVI ? 'Thao tác' : 'Action'; ?></th>
                         <th><?php echo $isVI ? 'Chi tiết' : 'Detail'; ?></th>
-                        <th>IP</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -61,7 +60,7 @@ $catLabels = [
                         $catLbl  = $catLabels[$cat] ?? $cat;
                         $action  = $log['action'] ?? '';
                         $isWarn  = str_contains(mb_strtolower($action, 'UTF-8'), 'lỗi') || str_contains(mb_strtolower($action, 'UTF-8'), 'xóa');
-                        $search  = mb_strtolower(($log['created_at'] ?? '') . ' ' . $catLbl . ' ' . $action . ' ' . ($log['detail'] ?? '') . ' ' . ($log['ip'] ?? '') . ' ' . ($log['username'] ?? ''), 'UTF-8');
+                        $search  = mb_strtolower(($log['created_at'] ?? '') . ' ' . $catLbl . ' ' . $action . ' ' . ($log['detail'] ?? '') . ' ' . ($log['username'] ?? ''), 'UTF-8');
                     ?>
                     <tr data-cat="<?php echo htmlspecialchars($cat); ?>" data-search="<?php echo htmlspecialchars($search); ?>">
                         <td class="lg-col-time" style="white-space:nowrap; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.78rem; color:var(--adm-text-3);">
@@ -78,13 +77,10 @@ $catLabels = [
                         <td class="lg-col-detail" style="word-break:break-word;">
                             <?php echo htmlspecialchars($log['detail'] ?: '—'); ?>
                         </td>
-                        <td class="lg-col-ip" style="white-space:nowrap; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.78rem; color:var(--adm-text-3);">
-                            <?php echo htmlspecialchars($log['ip'] ?? ''); ?>
-                        </td>
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($logs)): ?>
-                    <tr><td colspan="5" class="admin-empty"><?php echo $isVI ? 'Chưa có nhật ký nào.' : 'No activity logs yet.'; ?></td></tr>
+                    <tr><td colspan="4" class="admin-empty"><?php echo $isVI ? 'Chưa có nhật ký nào.' : 'No activity logs yet.'; ?></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
