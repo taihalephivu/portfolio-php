@@ -429,37 +429,58 @@ body.menu-open { overflow: hidden; }
 }
 .social-icon-btn svg { width: 17px; height: 17px; }
 
-/* Editorial circular portrait (matches /ebook warm minimalism) */
+/* Avatar (restored circular style with ring & floating badge) */
 .avatar-wrapper {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    animation: fadeUp 0.65s 0.1s ease both;
+    animation: fadeUp 0.8s 0.2s ease both;
 }
 
-.avatar-ring { display: none; }
+.avatar-ring {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    background: #2563EB;
+    z-index: 0;
+}
+
+.avatar-ring::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--bg);
+}
 
 .avatar-img {
-    width: 244px;
-    height: 244px;
+    position: relative;
+    width: 300px;
+    height: 300px;
     border-radius: 50%;
     object-fit: cover;
     display: block;
-    padding: 6px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: var(--cover-shadow);
+    z-index: 1;
 }
 
 .avatar-badge {
-    display: block;
-    text-align: center;
-    color: var(--text-3);
-    font-size: 0.76rem;
-    font-weight: 500;
-    line-height: 1.4;
+    position: absolute;
+    bottom: 20px;
+    right: -10px;
+    background: var(--secondary);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    box-shadow: none;
+    z-index: 2;
+    white-space: nowrap;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
 }
 
 /* ============================================================
@@ -1521,7 +1542,7 @@ body.menu-open { overflow: hidden; }
    ============================================================ */
 @media (max-width: 1024px) {
     .hero-content { gap: 40px; }
-    .avatar-img { width: 204px; height: 204px; }
+    .avatar-img { width: 250px; height: 250px; }
     .about-grid { gap: 36px; }
 }
 
@@ -1574,7 +1595,7 @@ body.menu-open { overflow: hidden; }
     .hero-visual { order: -1; justify-content: center; }
     .hero-bio { margin: 0 auto 24px; }
     .hero-actions, .hero-social { justify-content: center; }
-    .avatar-img { width: 184px; height: 184px; }
+    .avatar-img { width: 210px; height: 210px; }
 
     .about-grid { grid-template-columns: 1fr; }
     .footer-main { flex-direction: column; align-items: flex-start; gap: 16px; }
@@ -1641,9 +1662,9 @@ body.menu-open { overflow: hidden; }
     .hero-bio { font-size: 0.92rem; line-height: 1.68; margin-bottom: 22px; }
     .hero-actions { gap: 8px; margin-bottom: 22px; }
     .hero-actions .btn { padding: 10px 16px; font-size: 0.85rem; flex: 1 1 auto; }
-    .avatar-wrapper { gap: 8px; }
-    .avatar-img { width: 156px; height: 156px; padding: 5px; }
-    .avatar-badge { font-size: 0.72rem; }
+    .avatar-ring { inset: -8px; }
+    .avatar-img { width: 156px; height: 156px; }
+    .avatar-badge { font-size: 0.68rem; padding: 4px 10px; bottom: 8px; right: -8px; }
 
     .section-header { margin-bottom: 24px; }
     .section-title { font-size: clamp(1.5rem, 6vw, 1.9rem); }
