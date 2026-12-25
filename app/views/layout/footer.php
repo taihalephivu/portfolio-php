@@ -88,7 +88,6 @@ if (!empty($footerSocial['telegram'])) $footerChannels[] = ['id' => 'telegram', 
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.95 5.005l-3.306 15.617c-.25 1.118-.9 1.397-1.825.87l-5-3.688-2.415 2.32c-.267.267-.49.49-.1.49l.356-5.053 9.176-8.29c.4-.356-.088-.554-.619-.198L7.11 14.408l-4.907-1.533c-1.065-.334-1.085-1.065.223-1.577l19.175-7.397c.886-.334 1.661.199 1.35 1.104z"/></svg>
                             <?php endif; ?>
                             <span><?php echo $item['label']; ?></span>
-                            <span class="footer-social-arrow" aria-hidden="true">↗</span>
                         </a>
                         <?php endforeach; ?>
                     </div>

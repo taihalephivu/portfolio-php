@@ -19,7 +19,6 @@ $experiences = $profile['experiences'][$l] ?? [];
             <div class="hero-actions">
                 <a href="#contact" class="btn btn-primary">
                     <?php echo $t['hero_cta']; ?>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </a>
                 <a href="<?php echo $base; ?>/cv" class="btn btn-outline">
                     <?php echo $t['hero_cv']; ?>

@@ -23,7 +23,7 @@ return [
     // Projects
     'view_demo'       => 'Live Demo',
     'view_repo'       => 'Source Code',
-    'view_all'        => 'View all →',
+    'view_all'        => 'View all',
     'search_ph'       => 'Search...',
     // Blog
     'read_more'       => 'Read Article',

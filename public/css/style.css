@@ -1489,16 +1489,6 @@ body.menu-open { overflow: hidden; }
 .footer-social-item svg { width: 13px; height: 13px; flex-shrink: 0; }
 .footer-social-item:hover { color: var(--text); }
 
-.footer-social-arrow {
-    font-size: 0.72rem;
-    opacity: 0.55;
-    transition: transform 0.15s, opacity 0.15s;
-}
-.footer-social-item:hover .footer-social-arrow {
-    opacity: 1;
-    transform: translate(1px, -1px);
-}
-
 .footer-bottom {
     padding-top: 14px;
     border-top: 1px solid var(--border);

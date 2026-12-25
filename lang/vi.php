@@ -23,7 +23,7 @@ return [
     // Projects
     'view_demo'       => 'Xem Demo',
     'view_repo'       => 'Mã nguồn',
-    'view_all'        => 'Xem tất cả →',
+    'view_all'        => 'Xem tất cả',
     'search_ph'       => 'Tìm kiếm...',
     // Blog
     'read_more'       => 'Đọc bài viết',
