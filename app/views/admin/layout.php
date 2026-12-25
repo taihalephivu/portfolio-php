@@ -137,6 +137,9 @@ function toggleAdminSidebar(open) {
         html.setAttribute('data-theme', next);
         localStorage.setItem('theme', next);
         syncIcons(next);
+        document.querySelectorAll('.toastui-editor-defaultUI').forEach(el => {
+            el.classList.toggle('toastui-editor-dark', next === 'dark');
+        });
     });
 })();
 </script>

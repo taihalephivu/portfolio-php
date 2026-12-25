@@ -549,12 +549,18 @@
 
     function loadExternalStyle(href) {
         const abs = new URL(href, location.origin).href;
-        if (loadedStyles.has(abs)) return;
+        if (loadedStyles.has(abs)) return Promise.resolve();
         loadedStyles.add(abs);
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = abs;
-        document.head.appendChild(link);
+        return new Promise(resolve => {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = abs;
+            const done = () => resolve();
+            const timer = setTimeout(done, 2500);
+            link.onload = () => { clearTimeout(timer); done(); };
+            link.onerror = () => { clearTimeout(timer); done(); };
+            document.head.appendChild(link);
+        });
     }
 
     function loadExternalScript(src) {
@@ -582,9 +588,11 @@
             return;
         }
 
-        // Move any external stylesheets found inside newMain into <head>
+        // Move any external stylesheets found inside newMain into <head> and wait for them
+        // so editors (e.g. ToastUI) measure styled layout accurately.
+        const stylePromises = [];
         newMain.querySelectorAll('link[rel="stylesheet"][href]').forEach(l => {
-            loadExternalStyle(l.getAttribute('href'));
+            stylePromises.push(loadExternalStyle(l.getAttribute('href')));
             l.remove();
         });
 
@@ -607,6 +615,10 @@
             toggleAdminSidebar(false);
         }
         window.scrollTo({ top: 0, behavior: 'auto' });
+
+        if (stylePromises.length > 0) {
+            await Promise.all(stylePromises);
+        }
 
         // Load external scripts first, sequentially, then run inline scripts
         for (const s of scripts) {

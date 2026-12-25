@@ -61,7 +61,9 @@ $isNew = empty($post);
                     </div>
                     <div class="field" style="margin-bottom: 0;">
                         <label><?php echo $isVI ? 'Nội dung (VI) – Markdown' : 'Content (VI) – Markdown'; ?></label>
-                        <div id="editor_vi"></div>
+                        <div class="adm-editor-wrap">
+                            <div id="editor_vi"></div>
+                        </div>
                         <input type="hidden" name="content_vi" id="content_vi">
                     </div>
                 </div>
@@ -78,14 +80,16 @@ $isNew = empty($post);
                     </div>
                     <div class="field" style="margin-bottom: 0;">
                         <label>Content (EN) – Markdown</label>
-                        <div id="editor_en"></div>
+                        <div class="adm-editor-wrap">
+                            <div id="editor_en"></div>
+                        </div>
                         <input type="hidden" name="content_en" id="content_en">
                     </div>
                 </div>
             </div>
 
             <!-- Right: Settings & Media -->
-            <div style="display:flex; flex-direction:column; gap:12px;">
+            <div class="adm-form-side">
                 <div class="admin-card">
                     <div class="profile-section-title" style="margin-bottom: 14px;"><?php echo $isVI ? 'Cài đặt xuất bản' : 'Publishing'; ?></div>
 
@@ -136,49 +140,55 @@ $isNew = empty($post);
                 </div>
             </div>
         </div>
+
+        <div class="adm-mobile-bottom-save">
+            <button type="submit" class="admin-btn admin-btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <?php echo $isVI ? 'Lưu bài viết' : 'Save Post'; ?>
+            </button>
+        </div>
     </form>
 </div>
 
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
 <link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/theme/toastui-editor-dark.min.css">
 <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
-<style>
-    .toastui-editor-defaultUI { border: 1px solid var(--adm-border) !important; border-radius: 0 !important; overflow: hidden; font-family: inherit; }
-    .toastui-editor-defaultUI .toastui-editor-ww-container,
-    .toastui-editor-defaultUI .toastui-editor-md-container { background-color: var(--adm-input-bg) !important; }
-    .toastui-editor-defaultUI .ProseMirror,
-    .toastui-editor-defaultUI .toastui-editor-contents,
-    .toastui-editor-defaultUI .toastui-editor-contents p { color: var(--adm-text) !important; font-family: inherit; }
-    [data-theme="dark"] .toastui-editor-defaultUI .toastui-editor-toolbar { background-color: var(--adm-surface-2) !important; border-bottom-color: var(--adm-border) !important; }
-    [data-theme="dark"] .toastui-editor-defaultUI .toastui-editor-mode-switch { background-color: var(--adm-surface-2) !important; border-top-color: var(--adm-border) !important; }
-    [data-theme="dark"] .toastui-editor-md-preview { background-color: var(--adm-bg) !important; color: var(--adm-text) !important; }
-</style>
 <script>
 (function() {
-    const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
-    const valVi  = <?php echo json_encode($post['content']['vi'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
-    const valEn  = <?php echo json_encode($post['content']['en'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+    const valVi = <?php echo json_encode($post['content']['vi'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+    const valEn = <?php echo json_encode($post['content']['en'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
+    const isMobile = window.innerWidth <= 768;
 
-    const editorVi = new toastui.Editor({
-        el: document.querySelector('#editor_vi'),
-        height: '440px',
-        initialEditType: 'wysiwyg',
-        previewStyle: 'vertical',
-        theme: isDark ? 'dark' : 'default',
-        initialValue: valVi
-    });
+    function currentIsDark() {
+        return (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+    }
 
+    function createEditor(selector, initialValue) {
+        const el = document.querySelector(selector);
+        if (!el || typeof toastui === 'undefined') return null;
+        const cfg = {
+            el: el,
+            height: isMobile ? '300px' : '440px',
+            initialEditType: 'wysiwyg',
+            previewStyle: isMobile ? 'tab' : 'vertical',
+            theme: currentIsDark() ? 'dark' : 'default',
+            initialValue: initialValue
+        };
+        if (isMobile) {
+            cfg.toolbarItems = [
+                ['heading', 'bold', 'italic', 'strike'],
+                ['ul', 'ol', 'quote'],
+                ['link', 'hr', 'code']
+            ];
+        }
+        return new toastui.Editor(cfg);
+    }
+
+    const editorVi = createEditor('#editor_vi', valVi);
     let editorEn = null;
     function ensureEnEditor() {
         if (!editorEn) {
-            editorEn = new toastui.Editor({
-                el: document.querySelector('#editor_en'),
-                height: '440px',
-                initialEditType: 'wysiwyg',
-                previewStyle: 'vertical',
-                theme: isDark ? 'dark' : 'default',
-                initialValue: valEn
-            });
+            editorEn = createEditor('#editor_en', valEn);
         }
     }
 
@@ -196,8 +206,8 @@ $isNew = empty($post);
     });
 
     // Submit handler
-    document.getElementById('post-editor-form').addEventListener('submit', function() {
-        document.getElementById('content_vi').value = editorVi.getMarkdown();
+    document.getElementById('post-editor-form')?.addEventListener('submit', function() {
+        document.getElementById('content_vi').value = editorVi ? editorVi.getMarkdown() : valVi;
         document.getElementById('content_en').value = editorEn ? editorEn.getMarkdown() : valEn;
     });
 
