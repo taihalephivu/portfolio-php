@@ -47,32 +47,33 @@
    DARK MODE
    ============================================================ */
 [data-theme="dark"] {
-    --bg:            #121212; /* Softer black */
-    --bg-alt:        #18181B; /* Slightly lighter off-black */
-    --surface:       #1E1E1E;
-    --surface-2:     #27272A;
-    --border:        #3F3F46;
-    --border-hover:  #52525B;
-    --text:          #E4E4E7; /* Softer white to prevent halation */
-    --text-2:        #A1A1AA;
-    --text-3:        #71717A;
-    --nav-bg:        rgba(18, 18, 18, 0.95);
-    --input-bg:      #1E1E1E;
+    /* Warm Charcoal Palette (matches /ebook) */
+    --bg:            #191919;
+    --bg-alt:        #202020;
+    --surface:       #202020;
+    --surface-2:     #282828;
+    --border:        rgba(255, 255, 255, 0.10);
+    --border-hover:  rgba(255, 255, 255, 0.22);
+    --text:          #F0EFEA;
+    --text-2:        #B8B5AD;
+    --text-3:        #8D8A82;
+    --nav-bg:        rgba(25, 25, 25, 0.92);
+    --input-bg:      #202020;
     
-    --primary:       #F4F4F5; /* Almost white for primary actions */
-    --primary-light: #A1A1AA;
-    --primary-dark:  #71717A;
+    --primary:       #F0EFEA;
+    --primary-light: #B8B5AD;
+    --primary-dark:  #8D8A82;
     
-    --secondary:       #27272A;
-    --secondary-hover: #3F3F46;
+    --secondary:       #282828;
+    --secondary-hover: #323232;
     
     --glow-blue:     transparent;
     --glow-purple:   transparent;
     
     /* Keep subtle shadows in dark mode using black */
-    --shadow-sm:     0 2px 8px rgba(0,0,0,0.2);
-    --shadow-md:     0 4px 16px rgba(0,0,0,0.3);
-    --shadow-lg:     0 8px 30px rgba(0,0,0,0.4);
+    --shadow-sm:     0 2px 8px rgba(0, 0, 0, 0.28);
+    --shadow-md:     0 4px 16px rgba(0, 0, 0, 0.35);
+    --shadow-lg:     0 8px 30px rgba(0, 0, 0, 0.45);
 }
 
 /* ============================================================
