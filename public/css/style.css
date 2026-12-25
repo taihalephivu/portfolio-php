@@ -1169,14 +1169,16 @@ body.menu-open { overflow: hidden; }
    ============================================================ */
 .back-to-top {
     position: fixed;
-    bottom: 28px;
-    right: 32px;
+    bottom: 24px;
+    right: 24px;
     z-index: 899;
     width: 40px;
     height: 40px;
     border-radius: var(--r-md);
-    border: 1px solid var(--border-hover);
-    background: var(--surface);
+    border: 1px solid var(--border);
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: var(--text-2);
     box-shadow: var(--shadow-sm);
     display: flex;
@@ -1185,9 +1187,9 @@ body.menu-open { overflow: hidden; }
     cursor: pointer;
     opacity: 0;
     visibility: hidden;
-    transform: translateY(16px);
-    transition: opacity 0.25s ease, visibility 0.25s ease, transform 0.25s ease,
-                background 0.15s ease, color 0.15s ease;
+    transform: translateY(10px);
+    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease,
+                background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .back-to-top.visible {
     opacity: 1;
@@ -1196,38 +1198,45 @@ body.menu-open { overflow: hidden; }
 }
 .back-to-top:hover {
     background: var(--hover);
+    border-color: var(--border-hover);
     color: var(--text);
 }
 
 #chat-widget {
     position: fixed;
-    bottom: 28px;
-    right: 28px;
+    bottom: 24px;
+    right: 24px;
     z-index: 900;
-    transition: bottom 0.25s ease;
+    transition: bottom 0.2s ease;
 }
-#chat-widget.shifted-up { bottom: 80px; }
+#chat-widget.shifted-up { bottom: 72px; }
 
 .chat-toggle {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--primary);
-    border: 1px solid var(--primary);
-    color: var(--bg);
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-md);
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    color: var(--text-2);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-md);
-    transition: transform 0.18s ease, opacity 0.18s ease;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     cursor: pointer;
 }
-.chat-toggle:hover { transform: scale(1.05); opacity: 0.92; }
-.chat-toggle svg { width: 20px; height: 20px; }
+.chat-toggle:hover {
+    background: var(--hover);
+    border-color: var(--border-hover);
+    color: var(--text);
+}
+.chat-toggle svg { width: 17px; height: 17px; }
 
 .chat-box {
     position: fixed;
-    bottom: 80px;
+    bottom: 72px;
     right: 14px;
     left: 14px;
     width: auto;
@@ -1244,17 +1253,17 @@ body.menu-open { overflow: hidden; }
     z-index: 905;
 }
 .chat-box.open { display: flex; animation: slideUp 0.2s ease; }
-#chat-widget.shifted-up .chat-box { bottom: 124px; }
+#chat-widget.shifted-up .chat-box { bottom: 118px; }
 @media (min-width: 480px) {
     .chat-box {
         position: absolute;
-        bottom: 60px;
+        bottom: 50px;
         right: 0;
         left: auto;
         width: 336px;
         margin-left: 0;
     }
-    #chat-widget.shifted-up .chat-box { bottom: 60px; }
+    #chat-widget.shifted-up .chat-box { bottom: 50px; }
 }
 
 @keyframes slideUp {
@@ -1716,8 +1725,9 @@ body.menu-open { overflow: hidden; }
     #chat-widget.shifted-up {
         bottom: calc(62px + env(safe-area-inset-bottom, 0px));
     }
-    .chat-toggle { width: 44px; height: 44px; }
-    .chat-toggle svg { width: 19px; height: 19px; }
+    .chat-toggle { width: 38px; height: 38px; }
+    .chat-toggle svg { width: 16px; height: 16px; }
+    .back-to-top svg { width: 16px; height: 16px; }
     .chat-input { font-size: 16px; padding: 9px 11px; }
     .chat-messages { max-height: 40dvh; }
 }
