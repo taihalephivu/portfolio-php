@@ -831,6 +831,26 @@ a.admin-btn-danger:hover,
     align-items: start;
 }
 
+.admin-form-layout > * {
+    min-width: 0;
+}
+
+.admin-card {
+    min-width: 0;
+}
+
+.admin-form input[type="text"],
+.admin-form input[type="email"],
+.admin-form input[type="url"],
+.admin-form input[type="password"],
+.admin-form input[type="date"],
+.admin-form input[type="number"],
+.admin-form textarea,
+.admin-form select {
+    min-width: 0;
+    max-width: 100%;
+}
+
 .admin-field-row {
     display: flex;
     gap: 0;
@@ -1394,8 +1414,8 @@ a.admin-btn-danger:hover,
 /* ── Responsive ─────────────────────────────────────────────── */
 @media (max-width: 1120px) {
     .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .admin-dash-grid { grid-template-columns: 1fr; }
-    .admin-form-layout { grid-template-columns: 1fr; }
+    .admin-dash-grid { grid-template-columns: minmax(0, 1fr); }
+    .admin-form-layout { grid-template-columns: minmax(0, 1fr); }
     .skills-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -1433,25 +1453,37 @@ a.admin-btn-danger:hover,
     .admin-form .form-grid,
     .profile-exp-item-grid,
     .skills-card-grid { grid-template-columns: 1fr; }
-    .admin-card { padding: 14px; }
+    .admin-content { padding: 14px 12px 36px; }
+    .admin-card { padding: 14px 12px; }
     .admin-login-box { padding: 26px 20px; }
     .admin-sticky-save { flex-direction: column; align-items: stretch; }
-    .admin-topbar { flex-direction: column; align-items: stretch; gap: 12px; }
+    .admin-topbar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
     .admin-topbar-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
-    .admin-topbar-actions .admin-btn { flex: 1 1 auto; justify-content: center; min-height: 38px; }
+    .admin-topbar-actions .admin-btn { flex: 1 1 0; justify-content: center; min-height: 40px; padding: 8px 8px; font-size: 0.8rem; }
+    .admin-form .field { margin-bottom: 14px; }
+    .admin-form label { font-size: 0.72rem; }
     .admin-form input[type="text"],
     .admin-form input[type="number"],
     .admin-form input[type="date"],
     .admin-form input[type="password"],
     .admin-form select,
     .admin-form textarea,
-    .admin-search-input { font-size: 16px; }
+    .admin-search-input { font-size: 16px; padding: 10px 12px; min-height: 42px; }
+    .admin-form textarea { min-height: 82px; }
+    .adm-toggle-row { padding: 12px; margin-bottom: 14px; }
 }
 
 /* ── Bookshelf & Telegram Responsive Grids ──────────────────── */
+.adm-form-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
 .adm-grid-book-head {
     display: grid;
-    grid-template-columns: 1.4fr 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 14px;
 }
 
@@ -1459,12 +1491,55 @@ a.admin-btn-danger:hover,
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
+    margin-bottom: 18px;
+}
+.adm-grid-2:last-child {
+    margin-bottom: 0;
+}
+.adm-grid-2 .field {
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .adm-grid-2 {
+        margin-bottom: 14px;
+        gap: 12px;
+    }
 }
 
 .adm-grid-3 {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
+}
+
+.adm-book-cover-preview {
+    aspect-ratio: auto;
+    min-height: 120px;
+    padding: 12px;
+    margin-top: 0;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.adm-book-cover-preview img {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 200px;
+    object-fit: contain;
+}
+
+.adm-upload-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.adm-editor-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .adm-mobile-bottom-save {
@@ -1479,8 +1554,8 @@ a.admin-btn-danger:hover,
     .adm-mobile-bottom-save .admin-btn {
         width: 100%;
         justify-content: center;
-        min-height: 44px;
-        font-size: 0.92rem;
+        min-height: 46px;
+        font-size: 0.94rem;
     }
 }
 
@@ -1574,13 +1649,78 @@ a.admin-btn-danger:hover,
     .adm-grid-2 {
         grid-template-columns: 1fr;
     }
-    .admin-field-row {
+    .admin-field-row.adm-stack-mobile {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    .admin-field-row.adm-stack-mobile .admin-btn {
+        width: 100%;
+        justify-content: center;
+        min-height: 40px;
+        border-left: 1px solid var(--adm-border-strong);
+    }
+    .admin-field-row:not(.adm-stack-mobile) .admin-btn {
+        flex-shrink: 0;
+        padding: 0 14px;
+        min-height: 42px;
+    }
+    .adm-upload-actions {
         flex-direction: column;
         align-items: stretch;
     }
-    .admin-field-row .admin-btn {
+    .adm-upload-actions .admin-btn {
         width: 100%;
         justify-content: center;
-        min-height: 38px;
+        min-height: 42px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Mobile ToastUI Editor containment & touch polish */
+@media (max-width: 680px) {
+    .adm-editor-wrap .toastui-editor-defaultUI {
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+    }
+    .adm-editor-wrap .toastui-editor-defaultUI-toolbar {
+        padding: 4px 6px !important;
+        height: auto !important;
+        min-height: 42px !important;
+        flex-wrap: wrap !important;
+        gap: 2px !important;
+    }
+    .adm-editor-wrap .toastui-editor-toolbar-group {
+        padding: 0 4px !important;
+        margin: 0 !important;
+        border-right: none !important;
+    }
+    .adm-editor-wrap .toastui-editor-defaultUI-toolbar button {
+        width: 32px !important;
+        height: 32px !important;
+        margin: 1px !important;
+    }
+    .adm-editor-wrap .toastui-editor-dropdown-toolbar {
+        max-width: calc(100vw - 32px) !important;
+        flex-wrap: wrap !important;
+        height: auto !important;
+        right: 0 !important;
+    }
+    .adm-editor-wrap .toastui-editor-popup {
+        max-width: calc(100vw - 32px) !important;
+        width: calc(100vw - 32px) !important;
+        left: 0 !important;
+        right: 0 !important;
+        margin-left: 0 !important;
+    }
+    .adm-editor-wrap .toastui-editor-ww-container .ProseMirror,
+    .adm-editor-wrap .toastui-editor-md-container .ProseMirror,
+    .adm-editor-wrap .toastui-editor-contents {
+        font-size: 16px !important;
+        padding: 12px !important;
+    }
+    .adm-editor-wrap .toastui-editor-mode-switch {
+        padding-right: 8px !important;
     }
 }

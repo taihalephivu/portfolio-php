@@ -50,7 +50,7 @@ $maskedTokenHint = $hasToken
 
                 <div class="field">
                     <label for="tg-bot-token">Bot Token (từ @BotFather) *</label>
-                    <div class="admin-field-row">
+                    <div class="admin-field-row adm-stack-mobile">
                         <input type="password" id="tg-bot-token" name="bot_token" value="" autocomplete="off" placeholder="<?php echo htmlspecialchars($maskedTokenHint); ?>">
                         <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" id="discover-btn">
                             <?php echo $isVI ? 'Tự dò Group & Topic' : 'Auto-Discover'; ?>

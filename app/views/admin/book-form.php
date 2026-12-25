@@ -93,13 +93,15 @@ $tones = [
 
                 <div class="field" style="margin-bottom: 0;">
                     <label><?php echo $isVI ? 'Bài viết tóm tắt & Cảm nghĩ chi tiết (Markdown)' : 'Detailed Review & Notes (Markdown)'; ?></label>
-                    <div id="book_editor"></div>
+                    <div class="adm-editor-wrap">
+                        <div id="book_editor"></div>
+                    </div>
                     <input type="hidden" name="content" id="book_content">
                 </div>
             </div>
 
             <!-- Right: Metadata, Cover Attachment & Book File Attachment -->
-            <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="adm-form-side">
                 <div class="admin-card">
                     <div class="profile-section-title" style="margin-bottom: 14px;"><?php echo $isVI ? 'Thông tin & Xuất bản' : 'Publishing & Properties'; ?></div>
 
@@ -170,15 +172,15 @@ $tones = [
                 <div class="admin-card">
                     <div class="profile-section-title" style="margin-bottom: 12px;"><?php echo $isVI ? 'Ảnh bìa sách' : 'Book Cover'; ?></div>
 
-                    <div class="admin-img-preview" id="cover-preview-box" style="margin-top:0; margin-bottom: 12px; min-height: 140px;">
+                    <div class="admin-img-preview adm-book-cover-preview" id="cover-preview-box">
                         <?php if ($curCoverPreview !== ''): ?>
-                            <img src="<?php echo htmlspecialchars($curCoverPreview); ?>" alt="Cover" style="max-height:200px; object-fit:contain;">
+                            <img src="<?php echo htmlspecialchars($curCoverPreview); ?>" alt="Cover">
                         <?php else: ?>
                             <span><?php echo $isVI ? 'Đang dùng bìa chữ tối giản (chưa chọn ảnh)' : 'Using minimal typographic cover'; ?></span>
                         <?php endif; ?>
                     </div>
 
-                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 8px;">
+                    <div class="adm-upload-actions" style="margin-bottom: 8px;">
                         <label class="admin-btn admin-btn-secondary admin-btn-sm" style="cursor:pointer; margin:0;">
                             <input type="file" id="cover-file-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
                             <span><?php echo $isVI ? 'Đính kèm ảnh bìa' : 'Choose Cover Image'; ?></span>
@@ -226,7 +228,7 @@ $tones = [
                         </div>
                     </div>
 
-                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <div class="adm-upload-actions">
                         <label class="admin-btn admin-btn-secondary admin-btn-sm" style="cursor:pointer; margin:0;">
                             <input type="file" id="ebook-file-input" hidden>
                             <span><?php echo $isVI ? 'Đính kèm file sách' : 'Choose Ebook File'; ?></span>
@@ -273,7 +275,7 @@ $tones = [
 <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
 <style>
     #save-overlay[hidden] { display: none !important; }
-    .toastui-editor-defaultUI { border: 1px solid var(--adm-border) !important; border-radius: 0 !important; overflow: hidden; font-family: inherit; }
+    .toastui-editor-defaultUI { border: 1px solid var(--adm-border) !important; border-radius: 0 !important; font-family: inherit; max-width: 100%; }
     .toastui-editor-defaultUI .toastui-editor-ww-container,
     .toastui-editor-defaultUI .toastui-editor-md-container { background-color: var(--adm-input-bg) !important; }
     .toastui-editor-defaultUI .ProseMirror,
@@ -293,14 +295,22 @@ $tones = [
     const initialContent = <?php echo json_encode($book['content'] ?? '', JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;
 
     const isMobile = window.innerWidth <= 768;
-    const editor = new toastui.Editor({
+    const editorConfig = {
         el: document.querySelector('#book_editor'),
-        height: isMobile ? '300px' : '420px',
+        height: isMobile ? '280px' : '420px',
         initialEditType: 'wysiwyg',
         previewStyle: isMobile ? 'tab' : 'vertical',
         theme: isDark ? 'dark' : 'default',
         initialValue: initialContent
-    });
+    };
+    if (isMobile) {
+        editorConfig.toolbarItems = [
+            ['heading', 'bold', 'italic', 'strike'],
+            ['ul', 'ol', 'quote'],
+            ['link', 'hr', 'code']
+        ];
+    }
+    const editor = new toastui.Editor(editorConfig);
 
     function formatBytes(bytes) {
         if (!bytes || bytes <= 0) return '0 B';
