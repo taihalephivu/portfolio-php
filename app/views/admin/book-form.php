@@ -24,9 +24,7 @@ $tones = [
 <div class="admin-topbar">
     <div class="admin-topbar-left">
         <h1 id="book-page-heading"><?php echo $isNew ? ($isVI ? 'Thêm sách mới' : 'Add Book') : ($isVI ? 'Chỉnh sửa sách' : 'Edit Book'); ?></h1>
-        <span class="admin-topbar-sub" id="book-page-sub">
-            <?php echo $isNew ? ($isVI ? 'Nhập thông tin, đính kèm ảnh bìa/file sách rồi bấm Lưu sách' : 'Enter book details, attach files, then click Save Book') : '/ebook/' . htmlspecialchars($book['slug'] ?? ''); ?>
-        </span>
+        <span class="admin-topbar-sub" id="book-page-sub"><?php echo $isNew ? '' : '/ebook/' . htmlspecialchars($book['slug'] ?? ''); ?></span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/admin/books" class="admin-btn admin-btn-secondary">
@@ -77,22 +75,22 @@ $tones = [
                 </div>
 
                 <div class="field">
-                    <label for="book-summary"><?php echo $isVI ? 'Tóm tắt ngắn / Cảm nhận 1 câu' : 'Short Summary'; ?></label>
-                    <textarea id="book-summary" name="summary" style="min-height: 72px;" placeholder="<?php echo $isVI ? 'Mô tả ngắn hiển thị dưới tiêu đề sách và thẻ SEO...' : 'Short summary...'; ?>"><?php echo htmlspecialchars($book['summary'] ?? ''); ?></textarea>
+                    <label for="book-summary"><?php echo $isVI ? 'Tóm tắt ngắn' : 'Short Summary'; ?></label>
+                    <textarea id="book-summary" name="summary" style="min-height: 72px;" placeholder="<?php echo $isVI ? 'Mô tả ngắn về cuốn sách...' : 'Short summary...'; ?>"><?php echo htmlspecialchars($book['summary'] ?? ''); ?></textarea>
                 </div>
 
                 <div class="field">
-                    <label for="book-quote"><?php echo $isVI ? 'Câu trích dẫn đáng nhớ (Tùy chọn)' : 'Memorable Quote (Optional)'; ?></label>
-                    <textarea id="book-quote" name="quote" style="min-height: 62px;" placeholder="<?php echo $isVI ? 'Một câu trích dẫn tâm đắc trong sách (không cần gõ dấu ngoặc kép)...' : 'Favorite quote...'; ?>"><?php echo htmlspecialchars($book['quote'] ?? ''); ?></textarea>
+                    <label for="book-quote"><?php echo $isVI ? 'Trích dẫn' : 'Quote'; ?></label>
+                    <textarea id="book-quote" name="quote" style="min-height: 62px;" placeholder="<?php echo $isVI ? 'Trích dẫn tâm đắc...' : 'Favorite quote...'; ?>"><?php echo htmlspecialchars($book['quote'] ?? ''); ?></textarea>
                 </div>
 
                 <div class="field">
-                    <label for="book-highlights"><?php echo $isVI ? 'Ý chính đáng nhớ (Mỗi dòng 1 ý — Tùy chọn)' : 'Key Takeaways (One per line)'; ?></label>
+                    <label for="book-highlights"><?php echo $isVI ? 'Ý chính (mỗi dòng 1 ý)' : 'Key Takeaways (one per line)'; ?></label>
                     <textarea id="book-highlights" name="highlights" style="min-height: 92px;" placeholder="<?php echo $isVI ? "Ý chính 1...\nÝ chính 2..." : "Takeaway 1...\nTakeaway 2..."; ?>"><?php echo htmlspecialchars(implode("\n", $book['highlights'] ?? [])); ?></textarea>
                 </div>
 
                 <div class="field" style="margin-bottom: 0;">
-                    <label><?php echo $isVI ? 'Bài viết tóm tắt & Cảm nghĩ chi tiết (Markdown)' : 'Detailed Review & Notes (Markdown)'; ?></label>
+                    <label><?php echo $isVI ? 'Tóm tắt & Cảm nghĩ' : 'Review & Notes'; ?></label>
                     <div class="adm-editor-wrap">
                         <div id="book_editor"></div>
                     </div>
@@ -107,8 +105,7 @@ $tones = [
 
                     <label class="adm-toggle-row" for="published">
                         <span class="adm-toggle-info">
-                            <span class="adm-toggle-title"><?php echo $isVI ? 'Hiển thị trên /ebook' : 'Public on /ebook'; ?></span>
-                            <span class="adm-toggle-desc"><?php echo $isVI ? 'Tắt để lưu nháp riêng tư' : 'Turn off to keep as draft'; ?></span>
+                            <span class="adm-toggle-title"><?php echo $isVI ? 'Hiển thị công khai' : 'Public'; ?></span>
                         </span>
                         <span class="adm-switch">
                             <input type="checkbox" id="published" name="published" value="1" <?php echo ($isNew || ($book['published'] ?? false)) ? 'checked' : ''; ?>>
@@ -117,7 +114,7 @@ $tones = [
                     </label>
 
                     <div class="field">
-                        <label for="book-slug">Slug (URL) *</label>
+                        <label for="book-slug">Slug *</label>
                         <div class="admin-field-row">
                             <input type="text" id="book-slug" name="slug" value="<?php echo htmlspecialchars($book['slug'] ?? ''); ?>" required placeholder="tu-duy-nhanh-va-cham">
                             <button type="button" class="admin-btn admin-btn-secondary admin-btn-sm" id="gen-slug-btn">Auto</button>
@@ -176,7 +173,7 @@ $tones = [
                         <?php if ($curCoverPreview !== ''): ?>
                             <img src="<?php echo htmlspecialchars($curCoverPreview); ?>" alt="Cover">
                         <?php else: ?>
-                            <span><?php echo $isVI ? 'Đang dùng bìa chữ tối giản (chưa chọn ảnh)' : 'Using minimal typographic cover'; ?></span>
+                            <span><?php echo $isVI ? 'Chưa có ảnh bìa' : 'No cover image'; ?></span>
                         <?php endif; ?>
                     </div>
 
@@ -191,12 +188,12 @@ $tones = [
                     </div>
                     <div id="cover-pending-msg" class="admin-help" style="margin-bottom: 10px;">
                         <?php if (!empty($coverMedia)): ?>
-                            Đã lưu trên Telegram: <?php echo htmlspecialchars($coverMedia['filename']); ?> (<?php echo htmlspecialchars(DataStore::formatBytes((int)$coverMedia['size'])); ?>)
+                            <?php echo htmlspecialchars($coverMedia['filename']); ?> (<?php echo htmlspecialchars(DataStore::formatBytes((int)$coverMedia['size'])); ?>)
                         <?php endif; ?>
                     </div>
 
                     <div class="field">
-                        <label for="book-cover-tone"><?php echo $isVI ? 'Màu bìa chữ (dùng khi không có ảnh)' : 'Fallback Cover Tone'; ?></label>
+                        <label for="book-cover-tone"><?php echo $isVI ? 'Màu bìa' : 'Cover Tone'; ?></label>
                         <select id="book-cover-tone" name="cover_tone">
                             <?php foreach ($tones as $tKey => $tLabel): ?>
                             <option value="<?php echo $tKey; ?>" <?php echo $curTone === $tKey ? 'selected' : ''; ?>><?php echo htmlspecialchars($tLabel); ?></option>
@@ -205,17 +202,14 @@ $tones = [
                     </div>
 
                     <div class="field" style="margin-bottom: 0;">
-                        <label for="book-cover-url"><?php echo $isVI ? 'Hoặc dán URL ảnh ngoài (tùy chọn)' : 'Or external Cover URL'; ?></label>
+                        <label for="book-cover-url"><?php echo $isVI ? 'URL ảnh bìa' : 'Cover URL'; ?></label>
                         <input type="text" id="book-cover-url" name="cover_url" value="<?php echo htmlspecialchars($book['cover_url'] ?? ''); ?>" placeholder="https://...">
                     </div>
                 </div>
 
                 <!-- Book File Attachment (Deferred until clicking Save Book) -->
                 <div class="admin-card">
-                    <div class="profile-section-title" style="margin-bottom: 10px;"><?php echo $isVI ? 'File sách đính kèm' : 'Attached Ebook File'; ?></div>
-                    <p class="admin-help" style="margin-top:0; margin-bottom: 12px;">
-                        <?php echo $isVI ? 'Chọn file EPUB, PDF, MOBI, ZIP... Khi bấm "Lưu sách", hệ thống tự cắt mảnh 2 MB và tải lên Telegram (tránh timeout qua Wi-Fi & Cloudflare).' : 'Select file now; uploaded in 2 MB chunks when you click Save Book.'; ?>
-                    </p>
+                    <div class="profile-section-title" style="margin-bottom: 12px;"><?php echo $isVI ? 'File sách' : 'Ebook File'; ?></div>
 
                     <div id="attached-file-box" style="padding: 10px 12px; border: 1px solid var(--adm-border); background: var(--adm-surface-2); margin-bottom: 12px; <?php echo empty($bookFile) ? 'display:none;' : ''; ?>">
                         <div style="font-weight:600; font-size:0.86rem; word-break:break-all;" id="attached-file-name">
@@ -223,7 +217,7 @@ $tones = [
                         </div>
                         <div style="font-size:0.78rem; color:var(--adm-text-3); margin-top:2px;" id="attached-file-meta">
                             <?php if (!empty($bookFile)): ?>
-                                <?php echo htmlspecialchars(DataStore::formatBytes((int)$bookFile['size'])); ?> · Đã lưu trên Telegram (<?php echo count($bookFile['chunks'] ?? []); ?> mảnh)
+                                <?php echo htmlspecialchars(DataStore::formatBytes((int)$bookFile['size'])); ?>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -379,7 +373,7 @@ $tones = [
             coverPreview.appendChild(img);
             removeCoverBtn.hidden = false;
         } else {
-            coverPreview.innerHTML = '<span>Đang dùng bìa chữ tối giản (chưa chọn ảnh)</span>';
+            coverPreview.innerHTML = '<span>Chưa có ảnh bìa</span>';
             removeCoverBtn.hidden = true;
         }
     }
@@ -404,7 +398,7 @@ $tones = [
         pendingCoverObjectUrl = URL.createObjectURL(file);
         coverUrlIn.value = '';
         renderCoverPreview(pendingCoverObjectUrl);
-        coverPendingMsg.textContent = `Đã đính kèm: ${file.name} (${formatBytes(file.size)}) — sẽ tải lên khi bấm Lưu sách.`;
+        coverPendingMsg.textContent = `${file.name} (${formatBytes(file.size)})`;
     });
 
     removeCoverBtn?.addEventListener('click', () => {
@@ -436,7 +430,7 @@ $tones = [
 
         pendingBookFile = file;
         attachedName.textContent = file.name;
-        attachedMeta.textContent = `${formatBytes(file.size)} — Đã đính kèm (sẽ tải lên khi bấm Lưu sách)`;
+        attachedMeta.textContent = `${formatBytes(file.size)}`;
         attachedBox.style.display = 'block';
         removeFileBtn.hidden = false;
     });
@@ -615,13 +609,10 @@ $tones = [
                 fd.append('csrf_token', CSRF);
                 fd.append('cover', pendingCoverFile);
 
-                updateWeightedUploadProgress(0, `Đang tải ảnh bìa (${pendingCoverFile.name})...`);
+                updateWeightedUploadProgress(0, `Đang tải ảnh bìa...`);
                 const covRes = await xhrPostFormData('/admin/telegram/upload-cover', fd, loaded => {
                     const phaseBytes = Math.min(coverBytes, loaded) * 0.45;
-                    const label = loaded >= coverBytes
-                        ? `Đang chuyển ảnh bìa sang Telegram...`
-                        : `Đang tải ảnh bìa (${pendingCoverFile.name})...`;
-                    updateWeightedUploadProgress(phaseBytes, label);
+                    updateWeightedUploadProgress(phaseBytes, 'Đang tải ảnh bìa...');
                 });
 
                 completedUploadBytes += coverBytes;
@@ -629,17 +620,17 @@ $tones = [
                 coverUrlIn.value = '';
                 revokeCoverPreviewUrl();
                 renderCoverPreview(covRes.data.url);
-                coverPendingMsg.textContent = `Đã lưu trên Telegram: ${covRes.data.filename} (${covRes.data.size_human})`;
+                coverPendingMsg.textContent = `${covRes.data.filename} (${covRes.data.size_human})`;
                 pendingCoverFile = null;
             }
 
-            // 3. Upload pending book file in 8 MB chunks (if user selected a new book file)
+            // 3. Upload pending book file in chunks
             if (pendingBookFile) {
                 const file  = pendingBookFile;
                 const fpKey = fileFingerprint(file);
                 const savedToken = localStorage.getItem(fpKey) || '';
 
-                updateWeightedUploadProgress(0, `Đang khởi tạo tải file sách (${file.name})...`);
+                updateWeightedUploadProgress(0, 'Đang tải file sách...');
                 const initRes = await postJson('/admin/telegram/upload-init', {
                     filename: file.name,
                     mime: file.type || 'application/octet-stream',
@@ -663,28 +654,24 @@ $tones = [
 
                     if (doneSet.has(i)) {
                         completedUploadBytes += sliceSize;
-                        updateWeightedUploadProgress(0, `Đã có sẵn mảnh ${i + 1}/${totalChunks}...`);
+                        updateWeightedUploadProgress(0, 'Đang tải file sách...');
                         continue;
                     }
 
-                    const sendLbl = totalChunks > 1
-                        ? `Đang gửi mảnh ${i + 1}/${totalChunks} lên máy chủ...`
-                        : `Đang gửi file sách (${file.name}) lên máy chủ...`;
-                    const tgLbl = totalChunks > 1
-                        ? `Đang chuyển mảnh ${i + 1}/${totalChunks} sang Telegram...`
-                        : `Đang chuyển file sách sang Telegram...`;
+                    const stepLbl = totalChunks > 1
+                        ? `Đang tải file sách (${i + 1}/${totalChunks})...`
+                        : 'Đang tải file sách...';
 
-                    updateWeightedUploadProgress(0, sendLbl);
+                    updateWeightedUploadProgress(0, stepLbl);
                     await uploadBookChunkWithRetry(activeToken, i, file.slice(start, end), loaded => {
-                        const isSentToServer = loaded >= sliceSize;
-                        updateWeightedUploadProgress(loaded * 0.45, isSentToServer ? tgLbl : sendLbl);
+                        updateWeightedUploadProgress(loaded * 0.45, stepLbl);
                     });
 
                     completedUploadBytes += sliceSize;
-                    updateWeightedUploadProgress(0, tgLbl);
+                    updateWeightedUploadProgress(0, stepLbl);
                 }
 
-                setProgress(95, 'Đang xác nhận file sách trên Telegram...');
+                setProgress(95, 'Đang hoàn tất...');
                 const doneRes = await postJson('/admin/telegram/upload-complete', { token: activeToken });
                 const done = doneRes.data;
                 localStorage.removeItem(fpKey);
@@ -692,14 +679,14 @@ $tones = [
 
                 bookFileIdIn.value = done.id;
                 attachedName.textContent = done.filename;
-                attachedMeta.textContent = `${done.size_human} · Đã lưu trên Telegram (${done.chunks} mảnh)`;
+                attachedMeta.textContent = `${done.size_human}`;
                 attachedBox.style.display = 'block';
                 removeFileBtn.hidden = false;
                 pendingBookFile = null;
             }
 
-            // 4. Save book record to SQLite
-            setProgress(97, 'Đang lưu thông tin sách vào cơ sở dữ liệu...');
+            // 4. Save book record
+            setProgress(97, 'Đang lưu sách...');
             const saveEndpoint = currentBookId > 0
                 ? `/admin/books/${currentBookId}/edit`
                 : '/admin/books/new';
@@ -720,7 +707,7 @@ $tones = [
 
             cancelBtn.hidden = true;
             modalTitle.textContent = '✓ ' + (saved.message || 'Lưu sách thành công!');
-            setProgress(100, 'Hoàn tất 100% — tất cả dữ liệu và tệp đính kèm đã được lưu.');
+            setProgress(100, 'Hoàn tất.');
 
             successText.textContent = saved.message || 'Lưu sách thành công!';
             successAlert.style.display = '';
@@ -733,7 +720,7 @@ $tones = [
             cancelBtn.hidden = true;
             closeBtn.hidden  = false;
             modalTitle.textContent = '✗ Không thể lưu sách';
-            modalStep.textContent  = err.message + (activeToken ? ' (Bấm Lưu sách lại để tiếp tục tải từ mảnh đang dở).' : '');
+            modalStep.textContent  = err.message;
             errorText.textContent  = err.message;
             errorAlert.style.display = '';
         } finally {

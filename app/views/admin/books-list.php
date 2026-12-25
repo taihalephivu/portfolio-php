@@ -10,17 +10,17 @@ $statusMap  = [
 ?>
 <div class="admin-topbar">
     <div class="admin-topbar-left">
-        <h1><?php echo $isVI ? 'Tủ sách (/ebook)' : 'Bookshelf (/ebook)'; ?></h1>
+        <h1><?php echo $isVI ? 'Tủ sách' : 'Bookshelf'; ?></h1>
         <span class="admin-topbar-sub">
             <?php echo count($books) . ' ' . ($isVI ? 'cuốn' : 'books') . ' · ' . $pubCount . ' ' . ($isVI ? 'công khai' : 'public') . ' · ' . $draftCount . ' ' . ($isVI ? 'nháp' : 'drafts'); ?>
         </span>
     </div>
     <div class="admin-topbar-actions">
         <a href="<?php echo $base; ?>/ebook" target="_blank" class="admin-btn admin-btn-secondary">
-            <?php echo $isVI ? 'Mở /ebook ↗' : 'View /ebook ↗'; ?>
+            <?php echo $isVI ? 'Xem tủ sách ↗' : 'View Shelf ↗'; ?>
         </a>
         <a href="<?php echo $base; ?>/admin/telegram" class="admin-btn admin-btn-secondary">
-            Telegram Cloud
+            Telegram
         </a>
         <a href="<?php echo $base; ?>/admin/books/new" class="admin-btn admin-btn-primary">
             + <?php echo $isVI ? 'Thêm sách mới' : 'Add Book'; ?>
@@ -33,9 +33,8 @@ $statusMap  = [
     <div class="admin-alert" style="margin-bottom: 18px; border: 1px solid var(--adm-warn-bd); background: var(--adm-warn-bg); color: var(--adm-warn-fg);">
         <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
         <span>
-            <?php echo $isVI ? 'Bạn chưa cấu hình Bot Token & Group ID trong ' : 'Telegram Bot & Group are not configured yet in '; ?>
-            <a href="<?php echo $base; ?>/admin/telegram" style="text-decoration:underline; font-weight:600;">Telegram Cloud</a>
-            <?php echo $isVI ? ' (vẫn có thể viết bài sách dùng bìa chữ, khi cần up ảnh bìa/file sách hãy cấu hình Telegram).' : '.'; ?>
+            <?php echo $isVI ? 'Chưa cấu hình ' : 'Not configured: '; ?>
+            <a href="<?php echo $base; ?>/admin/telegram" style="text-decoration:underline; font-weight:600;">Telegram</a>.
         </span>
     </div>
     <?php endif; ?>
@@ -136,7 +135,7 @@ $statusMap  = [
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
                                 </a>
                                 <form method="POST" action="<?php echo $base; ?>/admin/books/<?php echo (int)$b['id']; ?>/delete"
-                                      onsubmit="return confirm('<?php echo $isVI ? 'Xác nhận xóa cuốn sách này (bao gồm gỡ file trên Telegram nếu trong 48h)?' : 'Delete this book?'; ?>')"
+                                      onsubmit="return confirm('<?php echo $isVI ? 'Xác nhận xóa cuốn sách này?' : 'Delete this book?'; ?>')"
                                       style="display:inline; margin:0;">
                                     <?php echo Auth::csrfField(); ?>
                                     <button type="submit" class="admin-action-btn delete" title="<?php echo $isVI ? 'Xóa' : 'Delete'; ?>">
@@ -148,7 +147,7 @@ $statusMap  = [
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($books)): ?>
-                    <tr><td colspan="6" class="admin-empty"><?php echo $isVI ? 'Tủ sách đang trống. Bấm "+ Thêm sách mới" để tạo cuốn đầu tiên.' : 'No books yet.'; ?></td></tr>
+                    <tr><td colspan="6" class="admin-empty"><?php echo $isVI ? 'Chưa có sách nào.' : 'No books yet.'; ?></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
