@@ -1,5 +1,4 @@
 <?php
-$skills_data = $profile['skills'] ?? [];
 $exp_vi      = $profile['experiences']['vi'] ?? [];
 $exp_en      = $profile['experiences']['en'] ?? [];
 $isVI        = $lang === 'vi';
@@ -36,7 +35,6 @@ $isVI        = $lang === 'vi';
     <!-- Section Switcher Tabs -->
     <div class="admin-tabs" id="profile-tabs" style="flex-wrap:wrap;">
         <button type="button" class="admin-tab-btn active" data-ptab="basic"><?php echo $isVI ? 'Thông tin & MXH' : 'Basic & Social'; ?></button>
-        <button type="button" class="admin-tab-btn" data-ptab="skills"><?php echo $isVI ? 'Kỹ năng' : 'Skills'; ?> (<?php echo count($skills_data); ?>)</button>
         <button type="button" class="admin-tab-btn" data-ptab="exp-vi"><?php echo $isVI ? 'Kinh nghiệm (VI)' : 'Experience (VI)'; ?> (<?php echo count($exp_vi); ?>)</button>
         <button type="button" class="admin-tab-btn" data-ptab="exp-en"><?php echo $isVI ? 'Kinh nghiệm (EN)' : 'Experience (EN)'; ?> (<?php echo count($exp_en); ?>)</button>
     </div>
@@ -109,48 +107,7 @@ $isVI        = $lang === 'vi';
             </div>
         </div>
 
-        <!-- ═══════════ TAB 2: SKILLS ═══════════ -->
-        <div class="admin-tab-panel" id="ptab-skills">
-            <div class="admin-card">
-                <div class="admin-card-header">
-                    <h2 class="admin-card-title"><?php echo $isVI ? 'Danh sách kỹ năng' : 'Skills List'; ?></h2>
-                    <button type="button" class="admin-btn admin-btn-outline admin-btn-sm" onclick="addSkill()">
-                        + <?php echo $isVI ? 'Thêm kỹ năng' : 'Add Skill'; ?>
-                    </button>
-                </div>
-                <div id="skills-list" class="skills-card-grid">
-                    <?php foreach ($skills_data as $i => $skill):
-                        $lvl = max(0, min(100, intval($skill['level'] ?? 0)));
-                    ?>
-                    <div class="skill-card-item">
-                        <div class="skill-card-top">
-                            <input type="text" name="skills[<?php echo $i; ?>][icon]"
-                                   value="<?php echo htmlspecialchars($skill['icon'] ?? ''); ?>"
-                                   placeholder="💻" class="skill-icon-input">
-                            <input type="text" name="skills[<?php echo $i; ?>][name]"
-                                   value="<?php echo htmlspecialchars($skill['name'] ?? ''); ?>"
-                                   placeholder="<?php echo $isVI ? 'Tên kỹ năng' : 'Skill name'; ?>" class="skill-name-input">
-                            <button type="button" class="skill-delete-btn" onclick="removeItem(this.closest('.skill-card-item'))" title="<?php echo $isVI ? 'Xóa' : 'Remove'; ?>">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-                            </button>
-                        </div>
-                        <div>
-                            <div class="skill-level-header">
-                                <span><?php echo $isVI ? 'Mức độ thành thạo' : 'Proficiency'; ?></span>
-                                <span class="skill-level-pct"><?php echo $lvl; ?>%</span>
-                            </div>
-                            <div class="skill-range-row">
-                                <input type="range" min="0" max="100" value="<?php echo $lvl; ?>" class="skill-range-input" oninput="syncSkillLevel(this, 'range')">
-                                <input type="number" name="skills[<?php echo $i; ?>][level]" value="<?php echo $lvl; ?>" min="0" max="100" class="skill-level-num" oninput="syncSkillLevel(this, 'number')">
-                            </div>
-                        </div>
-                    </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </div>
-
-        <!-- ═══════════ TAB 3: EXPERIENCES VI ═══════════ -->
+        <!-- ═══════════ TAB 2: EXPERIENCES VI ═══════════ -->
         <div class="admin-tab-panel" id="ptab-exp-vi">
             <div class="admin-card">
                 <div class="admin-card-header">
@@ -266,7 +223,6 @@ $isVI        = $lang === 'vi';
 </div>
 
 <script>
-let skillCount = <?php echo count($skills_data); ?>;
 let expVICount = <?php echo count($exp_vi); ?>;
 let expENCount = <?php echo count($exp_en); ?>;
 
@@ -276,7 +232,7 @@ document.querySelectorAll('#profile-tabs .admin-tab-btn').forEach(btn => {
         const target = btn.dataset.ptab;
         document.querySelectorAll('#profile-tabs .admin-tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        ['basic', 'skills', 'exp-vi', 'exp-en'].forEach(k => {
+        ['basic', 'exp-vi', 'exp-en'].forEach(k => {
             document.getElementById('ptab-' + k)?.classList.toggle('active', k === target);
         });
     });
@@ -284,17 +240,6 @@ document.querySelectorAll('#profile-tabs .admin-tab-btn').forEach(btn => {
 
 function removeItem(el) {
     if (confirm('<?php echo $isVI ? 'Xóa mục này?' : 'Remove this item?'; ?>')) el.remove();
-}
-
-function syncSkillLevel(input, source) {
-    const v    = Math.max(0, Math.min(100, parseInt(input.value) || 0));
-    const card = input.closest('.skill-card-item');
-    card.querySelector('.skill-level-pct').textContent = v + '%';
-    if (source === 'range') {
-        card.querySelector('.skill-level-num').value = v;
-    } else {
-        card.querySelector('.skill-range-input').value = v;
-    }
 }
 
 function updateBadge(select) {
@@ -306,31 +251,6 @@ function updateBadge(select) {
     badge.textContent = isEdu
         ? (isVI ? 'Học tập' : 'Education')
         : (isVI ? 'Làm việc' : 'Work');
-}
-
-function addSkill() {
-    const idx  = skillCount++;
-    const card = document.createElement('div');
-    card.className = 'skill-card-item';
-    card.innerHTML = `
-        <div class="skill-card-top">
-            <input type="text" name="skills[${idx}][icon]" placeholder="💻" class="skill-icon-input">
-            <input type="text" name="skills[${idx}][name]" placeholder="<?php echo $isVI ? 'Tên kỹ năng' : 'Skill name'; ?>" class="skill-name-input">
-            <button type="button" class="skill-delete-btn" onclick="removeItem(this.closest('.skill-card-item'))" title="<?php echo $isVI ? 'Xóa' : 'Remove'; ?>">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-            </button>
-        </div>
-        <div>
-            <div class="skill-level-header">
-                <span><?php echo $isVI ? 'Mức độ thành thạo' : 'Proficiency'; ?></span>
-                <span class="skill-level-pct">80%</span>
-            </div>
-            <div class="skill-range-row">
-                <input type="range" min="0" max="100" value="80" class="skill-range-input" oninput="syncSkillLevel(this, 'range')">
-                <input type="number" name="skills[${idx}][level]" value="80" min="0" max="100" class="skill-level-num" oninput="syncSkillLevel(this, 'number')">
-            </div>
-        </div>`;
-    document.getElementById('skills-list').appendChild(card);
 }
 
 function buildExpHTML(prefix, idx, isVI) {

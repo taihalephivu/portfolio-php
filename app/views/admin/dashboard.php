@@ -5,7 +5,6 @@ $draftCount     = count($posts) - $publishedCount;
 $pinnedCount    = count(array_filter($projects, fn($p) => $p['pinned'] ?? false));
 $booksList      = $books ?? [];
 $pubBooksCount  = count(array_filter($booksList, fn($b) => $b['published'] ?? false));
-$skillsCount    = count($profile['skills'] ?? []);
 $expCount       = count($profile['experiences'][$lang] ?? $profile['experiences']['vi'] ?? []);
 
 // Build recent chat sessions summary
@@ -180,7 +179,7 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
                         </div>
                         <div>
                             <div class="admin-quick-title"><?php echo $isVI ? 'Cập nhật hồ sơ' : 'Edit Profile'; ?></div>
-                            <div class="admin-quick-desc">CV & Skills</div>
+                            <div class="admin-quick-desc">CV &amp; Profile</div>
                         </div>
                     </a>
                     <a href="<?php echo $base; ?>/admin/chat" class="admin-quick-item">

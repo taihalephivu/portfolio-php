@@ -217,21 +217,6 @@ class AdminController extends BaseController
                 $profile['social']['facebook'] = trim($_POST['facebook'] ?? '');
                 $profile['social']['telegram'] = trim($_POST['telegram'] ?? '');
 
-                // ── Skills ──
-                $rawSkills = $_POST['skills'] ?? [];
-                $skills = [];
-                foreach ($rawSkills as $s) {
-                    $name = trim($s['name'] ?? '');
-                    if ($name !== '') {
-                        $skills[] = [
-                            'icon'  => trim($s['icon']  ?? ''),
-                            'name'  => $name,
-                            'level' => max(0, min(100, intval($s['level'] ?? 0))),
-                        ];
-                    }
-                }
-                $profile['skills'] = $skills;
-
                 // ── Experiences VI ──
                 $rawExpVI = $_POST['experiences_vi'] ?? [];
                 $expVI = [];

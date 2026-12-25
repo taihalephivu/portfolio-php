@@ -1,7 +1,6 @@
 <?php
 $l  = $lang;
 $so = $profile['social'] ?? [];
-$skills = $profile['skills'] ?? [];
 $experiences = $profile['experiences'][$l] ?? [];
 ?>
 
@@ -103,31 +102,6 @@ $experiences = $profile['experiences'][$l] ?? [];
                     <div class="stat-label"><?php echo $l === 'vi' ? 'Cam kết chất lượng' : 'Quality Commitment'; ?></div>
                 </div>
             </div>
-        </div>
-    </div>
-</section>
-
-<!-- ═══════════════ SKILLS ═══════════════ -->
-<section id="skills">
-    <div class="container">
-        <div class="section-header reveal">
-            <h2 class="section-title"><?php echo $t['skills_title']; ?></h2>
-        </div>
-        <div class="skills-grid">
-            <?php foreach ($skills as $skill): ?>
-            <div class="card skill-card reveal">
-                <div class="skill-header">
-                    <div class="skill-name">
-                        <span class="skill-icon"><?php echo $skill['icon'] ?? ''; ?></span>
-                        <span><?php echo htmlspecialchars($skill['name']); ?></span>
-                    </div>
-                    <span class="skill-pct"><?php echo $skill['level']; ?>%</span>
-                </div>
-                <div class="progress-track">
-                    <div class="progress-fill" data-level="<?php echo $skill['level']; ?>"></div>
-                </div>
-            </div>
-            <?php endforeach; ?>
         </div>
     </div>
 </section>
