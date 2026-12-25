@@ -2,29 +2,29 @@
    DESIGN TOKENS – Light Mode (default)
    ============================================================ */
 :root {
-    /* Minimalist Palette - Semantic Naming */
-    --primary:       #111111; /* Solid black for primary actions */
-    --primary-light: #525252;
-    --primary-dark:  #262626;
-    
-    --secondary:       #F5F5F5; /* Light gray */
-    --secondary-hover: #E5E5E5;
+    /* Minimalist Warm Paper Palette (matches /ebook) */
+    --primary:       #1F1D19;
+    --primary-light: #4A453C;
+    --primary-dark:  #14120F;
 
-    /* Background & surfaces (Light) */
-    --bg:            #FFFFFF;
-    --bg-alt:        #FAFAFA;
-    --surface:       #FFFFFF;
-    --surface-2:     #F5F5F5;
-    --border:        #E5E5E5;
-    --border-hover:  #A3A3A3;
+    --secondary:       #ECE6D8;
+    --secondary-hover: #E5DEC9;
 
-    /* Text (Light) */
-    --text:          #111111;
-    --text-2:        #525252;
-    --text-3:        #8C8C8C;
+    /* Background & surfaces (Light - Warm Paper) */
+    --bg:            #F5F1E8;
+    --bg-alt:        #EFEAE0;
+    --surface:       #F8F5EE;
+    --surface-2:     #ECE6D8;
+    --border:        rgba(45, 39, 29, 0.14);
+    --border-hover:  rgba(45, 39, 29, 0.30);
+
+    /* Text (Light - Warm Ink) */
+    --text:          #1F1D19;
+    --text-2:        #4A453C;
+    --text-3:        #6B655B;
 
     /* Nav */
-    --nav-bg:        rgba(255, 255, 255, 0.95);
+    --nav-bg:        rgba(245, 241, 232, 0.94);
 
     /* Gradients mapped to solid colors for minimalism */
     --grad-primary:  var(--primary);
@@ -35,12 +35,12 @@
     --glow-purple:   transparent;
 
     /* Input */
-    --input-bg:      #FFFFFF;
+    --input-bg:      #F8F5EE;
 
-    /* Subtle shadows added for depth */
-    --shadow-sm:     0 2px 8px rgba(0,0,0,0.04);
-    --shadow-md:     0 4px 16px rgba(0,0,0,0.06);
-    --shadow-lg:     0 8px 30px rgba(0,0,0,0.08);
+    /* Subtle warm shadows */
+    --shadow-sm:     0 2px 8px rgba(45, 39, 29, 0.05);
+    --shadow-md:     0 4px 16px rgba(45, 39, 29, 0.07);
+    --shadow-lg:     0 8px 30px rgba(45, 39, 29, 0.10);
 }
 
 /* ============================================================
