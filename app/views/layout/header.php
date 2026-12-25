@@ -59,10 +59,10 @@ $ogLocale    = $lang === 'vi' ? 'vi_VN' : 'en_US';
     <meta name="twitter:description" content="<?php echo htmlspecialchars($metaDesc); ?>">
     <meta name="twitter:image" content="<?php echo htmlspecialchars($ogImage); ?>">
 
-    <meta name="theme-color" content="#121212">
+    <meta name="theme-color" content="#191919">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">
     <link rel="stylesheet" href="<?php echo $this->asset('public/css/style.css'); ?>">
     <?php if (!empty($seoData['jsonLd'])): ?>
     <script type="application/ld+json"><?php echo json_encode($seoData['jsonLd'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG); ?></script>

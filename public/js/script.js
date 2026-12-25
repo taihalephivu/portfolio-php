@@ -31,6 +31,10 @@ document.addEventListener('DOMContentLoaded', () => {
             moonIcon.style.display = theme === 'dark' ? 'block' : 'none';
             sunIcon.style.display  = theme === 'light' ? 'block' : 'none';
         }
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+            metaTheme.setAttribute('content', theme === 'dark' ? '#191919' : '#F5F1E8');
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -76,8 +80,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.addEventListener('scroll', () => {
         if (navbar) {
-            navbar.style.boxShadow = window.scrollY > 20
-                ? '0 4px 20px rgba(0,0,0,0.15)'
+            navbar.style.boxShadow = window.scrollY > 16
+                ? '0 2px 12px rgba(0, 0, 0, 0.06)'
                 : 'none';
         }
         // Show/hide back-to-top button and shift chat widget

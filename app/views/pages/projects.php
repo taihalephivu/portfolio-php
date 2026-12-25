@@ -52,7 +52,7 @@ $l  = $lang;
             <?php endforeach; ?>
         </div>
         <?php if (empty($projects)): ?>
-        <p style="text-align:center; color: var(--text-muted); padding: 60px 0; font-size: 1.1rem;">
+        <p style="text-align:center; color: var(--text-3); padding: 60px 0; font-size: 1rem;">
             <?php echo $l === 'vi' ? 'Chưa có dự án nào.' : 'No projects yet.'; ?>
         </p>
         <?php endif; ?>

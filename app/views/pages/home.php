@@ -203,7 +203,7 @@ $experiences = $profile['experiences'][$l] ?? [];
             <?php endforeach; ?>
         </div>
         <?php if (empty($projects)): ?>
-        <p style="text-align:center; color: var(--text-muted); padding: 40px 0;">
+        <p style="text-align:center; color: var(--text-3); padding: 40px 0;">
             <?php echo $l === 'vi' ? 'Chưa có dự án nào được ghim.' : 'No pinned projects yet.'; ?>
         </p>
         <?php endif; ?>
