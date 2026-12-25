@@ -58,6 +58,7 @@ return [
     'admin_chat'      => 'Chat',
     'admin_projects'  => 'Projects',
     'admin_books'     => 'Bookshelf',
+    'admin_logs'      => 'Logs',
     // Theme
     'theme_dark'      => 'Dark',
     'theme_light'     => 'Light',

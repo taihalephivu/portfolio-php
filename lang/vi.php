@@ -58,6 +58,7 @@ return [
     'admin_chat'      => 'Chat',
     'admin_projects'  => 'Dự án',
     'admin_books'     => 'Tủ sách',
+    'admin_logs'      => 'Nhật ký',
     // Theme
     'theme_dark'      => 'Tối',
     'theme_light'     => 'Sáng',

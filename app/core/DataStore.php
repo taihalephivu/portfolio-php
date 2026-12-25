@@ -66,6 +66,15 @@ class DataStore
                 file_path TEXT NOT NULL,
                 expires_at INTEGER NOT NULL
             )');
+            self::$pdo->exec('CREATE TABLE IF NOT EXISTS admin_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                username TEXT NOT NULL,
+                category TEXT NOT NULL,
+                action TEXT NOT NULL,
+                detail TEXT NOT NULL,
+                ip TEXT NOT NULL
+            )');
         }
     }
 
@@ -469,6 +478,80 @@ class DataStore
             ];
         } catch (Exception $e) {
             return ['count' => 0, 'total_bytes' => 0];
+        }
+    }
+
+    // ── Admin Audit Logs (capped at 500 rows to keep SQLite/eMMC tiny) ───────
+    public const MAX_ADMIN_LOGS = 500;
+
+    private static function clientIp(): string
+    {
+        $candidates = [
+            $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '',
+            explode(',', (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0],
+            $_SERVER['REMOTE_ADDR'] ?? '',
+        ];
+        foreach ($candidates as $raw) {
+            $ip = trim((string)$raw);
+            if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP)) {
+                return $ip;
+            }
+        }
+        return 'unknown';
+    }
+
+    public static function logAdminAction(string $category, string $action, string $detail = '', ?string $username = null): void
+    {
+        self::init();
+        try {
+            $user = trim((string)($username ?? (class_exists('Auth') ? Auth::user() : '')));
+            if ($user === '') $user = 'admin';
+            $cleanDetail = mb_substr(trim(preg_replace('/\s+/', ' ', $detail) ?? ''), 0, 200, 'UTF-8');
+
+            $stmt = self::$pdo->prepare(
+                'INSERT INTO admin_logs (created_at, username, category, action, detail, ip) VALUES (?, ?, ?, ?, ?, ?)'
+            );
+            $stmt->execute([
+                date('Y-m-d H:i:s'),
+                mb_substr($user, 0, 50, 'UTF-8'),
+                mb_substr(trim($category), 0, 30, 'UTF-8'),
+                mb_substr(trim($action), 0, 60, 'UTF-8'),
+                $cleanDetail,
+                self::clientIp(),
+            ]);
+
+            // Keep only the newest MAX_ADMIN_LOGS entries
+            self::$pdo->exec(
+                'DELETE FROM admin_logs WHERE id NOT IN (SELECT id FROM admin_logs ORDER BY id DESC LIMIT ' . (int)self::MAX_ADMIN_LOGS . ')'
+            );
+        } catch (Exception $e) {
+            // Never block admin actions if logging fails
+        }
+    }
+
+    public static function getAdminLogs(int $limit = 300): array
+    {
+        self::init();
+        $limit = max(1, min(self::MAX_ADMIN_LOGS, $limit));
+        try {
+            $stmt = self::$pdo->prepare('SELECT * FROM admin_logs ORDER BY id DESC LIMIT ?');
+            $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+            $stmt->execute();
+            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        } catch (Exception $e) {
+            return [];
+        }
+    }
+
+    public static function clearAdminLogs(): bool
+    {
+        self::init();
+        try {
+            self::$pdo->exec('DELETE FROM admin_logs');
+            return true;
+        } catch (Exception $e) {
+            self::logError('clearAdminLogs', $e);
+            return false;
         }
     }
 

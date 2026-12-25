@@ -19,8 +19,11 @@ class AdminController extends BaseController
                 $p = $_POST['password'] ?? '';
                 if (DataStore::verifyAdmin($u, $p)) {
                     Auth::login($u);
+                    DataStore::logAdminAction('auth', 'Đăng nhập', 'Đăng nhập thành công', $u);
                     $this->redirect('admin');
                 } else {
+                    $safeUser = mb_substr($u !== '' ? $u : '(trống)', 0, 40, 'UTF-8');
+                    DataStore::logAdminAction('auth', 'Đăng nhập lỗi', 'Sai thông tin: ' . $safeUser, $safeUser);
                     $error = $this->lang === 'vi'
                         ? 'Tên hoặc mật khẩu không đúng.'
                         : 'Invalid username or password.';
@@ -32,6 +35,9 @@ class AdminController extends BaseController
 
     public function logout(): void
     {
+        if (Auth::isLoggedIn()) {
+            DataStore::logAdminAction('auth', 'Đăng xuất', 'Đăng xuất khỏi admin', Auth::user());
+        }
         Auth::logout();
         $this->redirect('admin/login');
     }
@@ -71,7 +77,9 @@ class AdminController extends BaseController
             $path === '/telegram/upload-chunk'    => $this->telegramUploadChunk(),
             $path === '/telegram/upload-complete' => $this->telegramUploadComplete(),
             $path === '/telegram/upload-abort'    => $this->telegramUploadAbort(),
-            default                             => $this->dashboard(),
+            $path === '/logs'                     => $this->logsList(),
+            $path === '/logs/clear'               => $this->clearLogs(),
+            default                               => $this->dashboard(),
         };
     }
 
@@ -136,6 +144,7 @@ class AdminController extends BaseController
                         'author'    => 'Hưng',
                     ];
                     if (DataStore::savePost($newPost)) {
+                        DataStore::logAdminAction('post', $id ? 'Sửa bài viết' : 'Thêm bài viết', $title_vi . ' (/' . $slug . ')');
                         if (!$id) {
                             $this->redirect('admin/posts/' . $newPost['id'] . '/edit?success=1');
                             return;
@@ -159,7 +168,11 @@ class AdminController extends BaseController
             http_response_code(403);
             $this->redirect('admin/posts');
         }
+        $existing = DataStore::getPostById($id);
         DataStore::deletePost($id);
+        if ($existing) {
+            DataStore::logAdminAction('post', 'Xóa bài viết', ($existing['title']['vi'] ?? ('#' . $id)));
+        }
         $this->redirect('admin/posts');
     }
 
@@ -234,6 +247,7 @@ class AdminController extends BaseController
                 $profile['experiences']['en'] = $expEN;
 
                 DataStore::saveProfile($profile);
+                DataStore::logAdminAction('profile', 'Cập nhật hồ sơ', 'Cập nhật thông tin hồ sơ / CV');
                 $success = $this->lang === 'vi' ? 'Đã cập nhật hồ sơ!' : 'Profile updated!';
             }
         }
@@ -281,6 +295,7 @@ class AdminController extends BaseController
             $replyTo = trim($_POST['client_id'] ?? '');
             if ($msg && $replyTo) {
                 DataStore::addChatMessage(['name' => 'Admin', 'message' => $msg, 'is_admin' => true, 'client_id' => $replyTo]);
+                DataStore::logAdminAction('chat', 'Trả lời chat', 'Phiên: ' . $replyTo . ' — ' . mb_substr($msg, 0, 80, 'UTF-8'));
                 $this->redirect('admin/chat?client_id=' . urlencode($replyTo));
             }
             $this->redirect('admin/chat');
@@ -300,6 +315,7 @@ class AdminController extends BaseController
         $clientId = trim($_POST['client_id'] ?? '');
         if ($clientId !== '') {
             DataStore::deleteChatSession($clientId);
+            DataStore::logAdminAction('chat', 'Xóa đoạn chat', 'Phiên: ' . $clientId);
         }
         $this->redirect('admin/chat');
     }
@@ -312,6 +328,7 @@ class AdminController extends BaseController
         }
         $clientId = trim($_POST['client_id'] ?? '');
         DataStore::deleteChatMessage($id);
+        DataStore::logAdminAction('chat', 'Xóa tin nhắn', 'ID #' . $id . ($clientId !== '' ? ' (' . $clientId . ')' : ''));
         if ($clientId !== '') {
             $this->redirect('admin/chat?client_id=' . urlencode($clientId));
         }
@@ -362,6 +379,7 @@ class AdminController extends BaseController
                         'pinned'   => $pinned,
                     ];
                     if (DataStore::saveProject($newProject)) {
+                        DataStore::logAdminAction('project', $id ? 'Sửa dự án' : 'Thêm dự án', $title_vi . ' (/' . $slug . ')');
                         if (!$id) {
                             $this->redirect('admin/projects/' . $newProject['id'] . '/edit?success=1');
                             return;
@@ -385,7 +403,11 @@ class AdminController extends BaseController
             http_response_code(403);
             $this->redirect('admin/projects');
         }
+        $existing = DataStore::getProjectById($id);
         DataStore::deleteProject($id);
+        if ($existing) {
+            DataStore::logAdminAction('project', 'Xóa dự án', ($existing['title']['vi'] ?? ('#' . $id)));
+        }
         $this->redirect('admin/projects');
     }
 
@@ -506,6 +528,7 @@ class AdminController extends BaseController
                         ];
 
                         if (DataStore::saveBook($newBook)) {
+                            DataStore::logAdminAction('book', $id ? 'Sửa sách' : 'Thêm sách', $title . ' (/' . $slug . ')');
                             if ($oldCoverId > 0 && $oldCoverId !== $coverMediaId) {
                                 TelegramStorage::deleteStoredFile($oldCoverId);
                             }
@@ -615,6 +638,13 @@ class AdminController extends BaseController
             TelegramStorage::deleteStoredFile($oldFileId);
         }
 
+        $parts = [];
+        if ($newCoverId !== null && $newCoverId > 0) $parts[] = 'ảnh bìa';
+        if ($newFileId !== null && $newFileId > 0)   $parts[] = 'file sách';
+        if (!empty($parts)) {
+            DataStore::logAdminAction('book', 'Tải tệp sách', ($book['title'] ?? ('#' . $id)) . ' — ' . implode(', ', $parts));
+        }
+
         $coverUrl = '';
         if (!empty($book['cover_media_id'])) {
             $coverUrl = $this->url('ebook/media/cover/' . (int)$book['cover_media_id']);
@@ -665,6 +695,7 @@ class AdminController extends BaseController
                 TelegramStorage::deleteStoredFile((int)$book['book_file_id']);
             }
             DataStore::deleteBook($id);
+            DataStore::logAdminAction('book', 'Xóa sách', ($book['title'] ?? ('#' . $id)));
         }
         $this->redirect('admin/books');
     }
@@ -701,6 +732,7 @@ class AdminController extends BaseController
 
                     if (DataStore::saveTelegramConfig($updated)) {
                         $tg      = DataStore::getTelegramConfig();
+                        DataStore::logAdminAction('telegram', 'Lưu cấu hình', 'Cập nhật kết nối Telegram (Chat: ' . ($updated['chat_id'] ?: 'trống') . ')');
                         $success = $this->lang === 'vi' ? 'Đã lưu cấu hình Telegram Cloud!' : 'Telegram Cloud settings saved!';
                     } else {
                         $error = $this->lang === 'vi' ? 'Không thể lưu cấu hình.' : 'Failed to save settings.';
@@ -754,8 +786,10 @@ class AdminController extends BaseController
         $this->requireJsonPost();
         try {
             $res = TelegramStorage::sendTestMessage();
+            DataStore::logAdminAction('telegram', 'Kiểm tra kết nối', 'Gửi tin nhắn thử thành công');
             $this->json(['ok' => true, 'data' => $res]);
         } catch (Throwable $e) {
+            DataStore::logAdminAction('telegram', 'Kiểm tra lỗi', $e->getMessage());
             $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
         }
     }
@@ -765,8 +799,10 @@ class AdminController extends BaseController
         $this->requireJsonPost();
         try {
             $res = TelegramStorage::backupDatabase('manual');
+            DataStore::logAdminAction('telegram', 'Sao lưu thủ công', ($res['filename'] ?? 'backup') . ' (' . ($res['size_human'] ?? '') . ')');
             $this->json(['ok' => true, 'data' => $res]);
         } catch (Throwable $e) {
+            DataStore::logAdminAction('telegram', 'Sao lưu lỗi', $e->getMessage());
             $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
         }
     }
@@ -776,6 +812,7 @@ class AdminController extends BaseController
         $this->requireJsonPost();
         try {
             $count = TelegramStorage::cleanupOrphanUploads(3600);
+            DataStore::logAdminAction('telegram', 'Dọn tệp tạm', "Đã dọn {$count} phiên tải lên");
             $this->json(['ok' => true, 'cleaned' => $count]);
         } catch (Throwable $e) {
             $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
@@ -848,6 +885,27 @@ class AdminController extends BaseController
         $body = $this->requireJsonPost();
         TelegramStorage::abortUploadSession((string)($body['token'] ?? ''));
         $this->json(['ok' => true]);
+    }
+
+    // ─── Admin Activity Logs ─────────────────────────────────────────────────
+    private function logsList(): void
+    {
+        $logs = DataStore::getAdminLogs(300);
+        $this->render('admin/layout', [
+            'content' => 'admin/logs',
+            'logs'    => $logs,
+        ]);
+    }
+
+    private function clearLogs(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !Auth::verifyCsrf()) {
+            http_response_code(403);
+            $this->redirect('admin/logs');
+        }
+        DataStore::clearAdminLogs();
+        DataStore::logAdminAction('auth', 'Xóa nhật ký', 'Đã xóa toàn bộ nhật ký trước đó');
+        $this->redirect('admin/logs');
     }
 
     private function maybeAutoBackupSqlite(string $reason): void

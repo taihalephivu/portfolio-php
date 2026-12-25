@@ -1918,3 +1918,44 @@ a.admin-btn-danger:hover,
     color: var(--adm-err-fg);
     background: var(--adm-err-bg);
 }
+
+/* Mobile card layout for #logs-table */
+@media (max-width: 680px) {
+    #logs-table,
+    #logs-table tbody {
+        display: block;
+        width: 100%;
+    }
+    #logs-table thead {
+        display: none;
+    }
+    #logs-table tbody tr[data-cat] {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--adm-border);
+    }
+    #logs-table tbody tr[data-cat]:last-child {
+        border-bottom: none;
+        padding-bottom: 2px;
+    }
+    #logs-table tbody tr[data-cat] td {
+        display: block;
+        padding: 0;
+        border-bottom: none;
+    }
+    #logs-table tbody tr[data-cat] td.lg-col-detail {
+        width: 100%;
+        font-size: 0.84rem;
+    }
+    #logs-table tbody tr[data-cat] td.lg-col-ip {
+        margin-left: auto;
+    }
+    #logs-table tbody tr:not([data-cat]),
+    #logs-table tbody tr:not([data-cat]) td {
+        display: block;
+        width: 100%;
+    }
+}
