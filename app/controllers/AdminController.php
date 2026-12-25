@@ -126,24 +126,31 @@ class AdminController extends BaseController
                 $slug       = trim($_POST['slug']   ?? '');
                 $tags_raw   = trim($_POST['tags']   ?? '');
                 $image      = trim($_POST['image']  ?? '');
+                $imageMediaId = $this->syncImageMediaId($image, (int)($_POST['image_media_id'] ?? 0));
                 $published  = isset($_POST['published']);
                 $date       = trim($_POST['date']   ?? date('Y-m-d'));
 
                 if ($title_vi && $slug) {
+                    $oldMediaIds = $post ? $this->collectPostMediaIds($post) : [];
                     $tags = array_values(array_filter(array_map('trim', explode(',', $tags_raw))));
                     $newPost = [
-                        'id'        => $id ?? DataStore::nextPostId(),
-                        'slug'      => $slug,
-                        'title'     => ['vi' => $title_vi, 'en' => $title_en],
-                        'summary'   => ['vi' => $summary_vi, 'en' => $summary_en],
-                        'content'   => ['vi' => $content_vi, 'en' => $content_en],
-                        'date'      => $date,
-                        'tags'      => $tags,
-                        'image'     => $image,
-                        'published' => $published,
-                        'author'    => 'Hưng',
+                        'id'             => $id ?? DataStore::nextPostId(),
+                        'slug'           => $slug,
+                        'title'          => ['vi' => $title_vi, 'en' => $title_en],
+                        'summary'        => ['vi' => $summary_vi, 'en' => $summary_en],
+                        'content'        => ['vi' => $content_vi, 'en' => $content_en],
+                        'date'           => $date,
+                        'tags'           => $tags,
+                        'image'          => $image,
+                        'image_media_id' => $imageMediaId,
+                        'published'      => $published,
+                        'author'         => 'Hưng',
                     ];
                     if (DataStore::savePost($newPost)) {
+                        $newMediaIds = $this->collectPostMediaIds($newPost);
+                        foreach (array_diff($oldMediaIds, $newMediaIds) as $removedId) {
+                            $this->deleteTgFileIfUnused($removedId);
+                        }
                         DataStore::logAdminAction('post', $id ? 'Sửa bài viết' : 'Thêm bài viết', $title_vi . ' (/' . $slug . ')');
                         if (!$id) {
                             $this->redirect('admin/posts/' . $newPost['id'] . '/edit?success=1');
@@ -159,7 +166,16 @@ class AdminController extends BaseController
                 }
             }
         }
-        $this->render('admin/layout', ['content' => 'admin/post-form', 'post' => $post, 'success' => $success, 'error' => $error]);
+        $coverMedia   = !empty($post['image_media_id']) ? DataStore::getTgFile((int)$post['image_media_id']) : null;
+        $tgConfigured = TelegramStorage::isConfigured();
+        $this->render('admin/layout', [
+            'content'      => 'admin/post-form',
+            'post'         => $post,
+            'coverMedia'   => $coverMedia,
+            'tgConfigured' => $tgConfigured,
+            'success'      => $success,
+            'error'        => $error,
+        ]);
     }
 
     private function deletePost(int $id): void
@@ -169,7 +185,11 @@ class AdminController extends BaseController
             $this->redirect('admin/posts');
         }
         $existing = DataStore::getPostById($id);
+        $mediaIds = $existing ? $this->collectPostMediaIds($existing) : [];
         DataStore::deletePost($id);
+        foreach ($mediaIds as $mid) {
+            $this->deleteTgFileIfUnused($mid);
+        }
         if ($existing) {
             DataStore::logAdminAction('post', 'Xóa bài viết', ($existing['title']['vi'] ?? ('#' . $id)));
         }
@@ -360,25 +380,31 @@ class AdminController extends BaseController
                 $slug         = trim($_POST['slug']         ?? '');
                 $tags_raw     = trim($_POST['tags']         ?? '');
                 $image        = trim($_POST['image']        ?? '');
+                $imageMediaId = $this->syncImageMediaId($image, (int)($_POST['image_media_id'] ?? 0));
                 $demo         = trim($_POST['demo']         ?? '');
                 $repo         = trim($_POST['repo']         ?? '');
                 $pinned       = isset($_POST['pinned']);
 
                 if ($title_vi && $slug) {
+                    $oldMediaId = $project ? $this->syncImageMediaId((string)($project['image'] ?? ''), (int)($project['image_media_id'] ?? 0)) : 0;
                     $tags = array_filter(array_map('trim', explode(',', $tags_raw)));
                     $newProject = [
-                        'id'       => $id ?? DataStore::nextProjectId(),
-                        'slug'     => $slug,
-                        'title'    => ['vi' => $title_vi, 'en' => $title_en],
-                        'category' => ['vi' => $category_vi, 'en' => $category_en],
-                        'desc'     => ['vi' => $desc_vi, 'en' => $desc_en],
-                        'tags'     => array_values($tags),
-                        'image'    => $image,
-                        'demo'     => $demo,
-                        'repo'     => $repo,
-                        'pinned'   => $pinned,
+                        'id'             => $id ?? DataStore::nextProjectId(),
+                        'slug'           => $slug,
+                        'title'          => ['vi' => $title_vi, 'en' => $title_en],
+                        'category'       => ['vi' => $category_vi, 'en' => $category_en],
+                        'desc'           => ['vi' => $desc_vi, 'en' => $desc_en],
+                        'tags'           => array_values($tags),
+                        'image'          => $image,
+                        'image_media_id' => $imageMediaId,
+                        'demo'           => $demo,
+                        'repo'           => $repo,
+                        'pinned'         => $pinned,
                     ];
                     if (DataStore::saveProject($newProject)) {
+                        if ($oldMediaId > 0 && $oldMediaId !== $imageMediaId) {
+                            $this->deleteTgFileIfUnused($oldMediaId);
+                        }
                         DataStore::logAdminAction('project', $id ? 'Sửa dự án' : 'Thêm dự án', $title_vi . ' (/' . $slug . ')');
                         if (!$id) {
                             $this->redirect('admin/projects/' . $newProject['id'] . '/edit?success=1');
@@ -394,7 +420,16 @@ class AdminController extends BaseController
                 }
             }
         }
-        $this->render('admin/layout', ['content' => 'admin/project-form', 'project' => $project, 'success' => $success, 'error' => $error]);
+        $coverMedia   = !empty($project['image_media_id']) ? DataStore::getTgFile((int)$project['image_media_id']) : null;
+        $tgConfigured = TelegramStorage::isConfigured();
+        $this->render('admin/layout', [
+            'content'      => 'admin/project-form',
+            'project'      => $project,
+            'coverMedia'   => $coverMedia,
+            'tgConfigured' => $tgConfigured,
+            'success'      => $success,
+            'error'        => $error,
+        ]);
     }
 
     private function deleteProject(int $id): void
@@ -404,7 +439,11 @@ class AdminController extends BaseController
             $this->redirect('admin/projects');
         }
         $existing = DataStore::getProjectById($id);
+        $oldMediaId = $existing ? $this->syncImageMediaId((string)($existing['image'] ?? ''), (int)($existing['image_media_id'] ?? 0)) : 0;
         DataStore::deleteProject($id);
+        if ($oldMediaId > 0) {
+            $this->deleteTgFileIfUnused($oldMediaId);
+        }
         if ($existing) {
             DataStore::logAdminAction('project', 'Xóa dự án', ($existing['title']['vi'] ?? ('#' . $id)));
         }
@@ -829,6 +868,7 @@ class AdminController extends BaseController
         try {
             $res = TelegramStorage::uploadCoverImage($_FILES['cover']);
             $res['url']        = $this->url('ebook/media/cover/' . $res['id']);
+            $res['media_url']  = $this->url('media/cover/' . $res['id']);
             $res['size_human'] = DataStore::formatBytes((int)$res['size']);
             $this->json(['ok' => true, 'data' => $res]);
         } catch (Throwable $e) {
@@ -906,6 +946,77 @@ class AdminController extends BaseController
         DataStore::clearAdminLogs();
         DataStore::logAdminAction('auth', 'Xóa nhật ký', 'Đã xóa toàn bộ nhật ký trước đó');
         $this->redirect('admin/logs');
+    }
+
+    // ─── Shared Telegram media reference tracking ─────────────────────────────
+    private function syncImageMediaId(string $imageUrl, int $postedMediaId): int
+    {
+        if (preg_match('#/(?:ebook/)?media/cover/(\d+)$#', trim($imageUrl), $m)) {
+            return (int)$m[1];
+        }
+        return 0;
+    }
+
+    private function extractCoverMediaIds(string ...$texts): array
+    {
+        $ids = [];
+        foreach ($texts as $txt) {
+            if ($txt === '') continue;
+            if (preg_match_all('#/(?:ebook/)?media/cover/(\d+)\b#', $txt, $m)) {
+                foreach ($m[1] as $rawId) {
+                    $ids[(int)$rawId] = (int)$rawId;
+                }
+            }
+        }
+        return array_values($ids);
+    }
+
+    private function collectPostMediaIds(array $post): array
+    {
+        $ids = $this->extractCoverMediaIds(
+            (string)($post['image'] ?? ''),
+            (string)($post['content']['vi'] ?? ''),
+            (string)($post['content']['en'] ?? '')
+        );
+        $mid = (int)($post['image_media_id'] ?? 0);
+        if ($mid > 0) {
+            $ids[] = $mid;
+        }
+        return array_values(array_unique(array_filter($ids, fn($v) => $v > 0)));
+    }
+
+    private function isTgFileReferenced(int $tgFileId): bool
+    {
+        if ($tgFileId <= 0) return false;
+        foreach (DataStore::getBooks(false) as $b) {
+            if ((int)($b['cover_media_id'] ?? 0) === $tgFileId || (int)($b['book_file_id'] ?? 0) === $tgFileId) {
+                return true;
+            }
+            if (in_array($tgFileId, $this->extractCoverMediaIds((string)($b['cover_url'] ?? ''), (string)($b['content'] ?? '')), true)) {
+                return true;
+            }
+        }
+        foreach (DataStore::getPosts(false) as $p) {
+            if (in_array($tgFileId, $this->collectPostMediaIds($p), true)) {
+                return true;
+            }
+        }
+        foreach (DataStore::getProjects() as $pr) {
+            if ((int)($pr['image_media_id'] ?? 0) === $tgFileId) {
+                return true;
+            }
+            if (in_array($tgFileId, $this->extractCoverMediaIds((string)($pr['image'] ?? '')), true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private function deleteTgFileIfUnused(int $tgFileId): void
+    {
+        if ($tgFileId > 0 && !$this->isTgFileReferenced($tgFileId)) {
+            TelegramStorage::deleteStoredFile($tgFileId);
+        }
     }
 
     private function maybeAutoBackupSqlite(string $reason): void

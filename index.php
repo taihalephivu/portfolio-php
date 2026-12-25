@@ -82,6 +82,7 @@ if (str_starts_with($path, '/admin') || str_starts_with($path, '/api')) {
 } elseif (
     $path !== '/robots.txt' &&
     $path !== '/sitemap.xml' &&
+    !str_starts_with($path, '/media/') &&
     !str_starts_with($path, '/ebook/media/') &&
     !str_starts_with($path, '/ebook/download/')
 ) {
@@ -114,6 +115,9 @@ elseif ($path === '/cv') {
 }
 elseif ($path === '/ebook') {
     (new EbookController($lang))->index();
+}
+elseif (preg_match('#^/media/cover/(\d+)$#', $path, $m)) {
+    (new EbookController($lang))->cover((int)$m[1]);
 }
 elseif (preg_match('#^/ebook/media/cover/(\d+)$#', $path, $m)) {
     (new EbookController($lang))->cover((int)$m[1]);
