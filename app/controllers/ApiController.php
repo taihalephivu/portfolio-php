@@ -40,12 +40,19 @@ class ApiController extends BaseController
             return;
         }
 
-        // Session-based rate limiting: min 2s between sends & max 10 messages per 60s
-        $now = time();
-        $history = array_values(array_filter(
+        // IP + Session rate limiting (RAM /tmp): min 2s between sends & max 10 messages per 60s
+        $now      = time();
+        $ip       = DataStore::clientIp();
+        $rateFile = rtrim(sys_get_temp_dir(), '/\\') . '/hungtech_chat_' . sha1($ip) . '.json';
+        $ipRaw    = is_file($rateFile) ? @file_get_contents($rateFile) : false;
+        $ipHist   = is_string($ipRaw) ? (json_decode($ipRaw, true) ?: []) : [];
+        $ipHist   = array_values(array_filter(array_map('intval', $ipHist), fn($ts) => ($now - $ts) < 60));
+
+        $sessHist = array_values(array_filter(
             $_SESSION['chat_rate_log'] ?? [],
             fn($ts) => ($now - $ts) < 60
         ));
+        $history = count($ipHist) >= count($sessHist) ? $ipHist : $sessHist;
         if (!empty($history) && ($now - end($history)) < 2) {
             $this->json(['error' => 'Please wait a moment before sending again'], 429);
             return;
@@ -88,8 +95,10 @@ class ApiController extends BaseController
             return;
         }
 
-        $history[] = $now;
-        $_SESSION['chat_rate_log'] = $history;
+        $sessHist[] = $now;
+        $ipHist[]   = $now;
+        $_SESSION['chat_rate_log'] = $sessHist;
+        @file_put_contents($rateFile, json_encode($ipHist), LOCK_EX);
         $this->json(['success' => true]);
     }
 
@@ -167,8 +176,7 @@ class ApiController extends BaseController
             'Tủ sách' => ['keywords' => ['tủ sách', 'ebook', 'book', 'bookshelf', 'sách', 'đọc sách'], 'url' => $this->url('ebook')],
             'Liên hệ' => ['keywords' => ['liên hệ', 'contact', 'email', 'social'], 'url' => $this->url('#contact')],
             'Giới thiệu' => ['keywords' => ['giới thiệu', 'about', 'profile', 'bio', 'tiểu sử'], 'url' => $this->url('#about')],
-            'Kỹ năng' => ['keywords' => ['kỹ năng', 'skill', 'skills', 'công nghệ'], 'url' => $this->url('#skills')],
-            'Kinh nghiệm' => ['keywords' => ['kinh nghiệm', 'experience', 'làm việc', 'học tập'], 'url' => $this->url('#experience')]
+            'CV & Kinh nghiệm' => ['keywords' => ['cv', 'kinh nghiệm', 'experience', 'làm việc', 'học tập', 'hồ sơ'], 'url' => $this->url('cv')]
         ];
 
         // Published Books (/ebook)
@@ -203,20 +211,7 @@ class ApiController extends BaseController
             }
         }
         
-        // Skills
-        if (isset($profile['skills'])) {
-            foreach ($profile['skills'] as $skill) {
-                if (str_contains(mb_strtolower($skill['name'], 'UTF-8'), $qLower)) {
-                    $matchedOthers[] = [
-                        'title' => $skill['name'],
-                        'url' => $this->url('#skills'),
-                        'type' => 'skill'
-                    ];
-                }
-            }
-        }
-        
-        // Experiences
+        // Experiences (link to /cv)
         $exps = $profile['experiences'][$this->lang] ?? $profile['experiences']['vi'] ?? [];
         foreach ($exps as $exp) {
             $title = mb_strtolower($exp['title'] ?? '', 'UTF-8');
@@ -226,7 +221,7 @@ class ApiController extends BaseController
             if (str_contains($title, $qLower) || str_contains($company, $qLower) || str_contains($desc, $qLower)) {
                 $matchedOthers[] = [
                     'title' => ($exp['title'] ?? '') . ' - ' . ($exp['company'] ?? ''),
-                    'url' => $this->url('#experience'),
+                    'url' => $this->url('cv'),
                     'type' => 'experience'
                 ];
             }

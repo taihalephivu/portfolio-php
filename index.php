@@ -3,6 +3,7 @@
  * Entry Point (Front Controller)
  * Routes: /, /blog, /blog/{slug}, /cv, /admin, /admin/*, /api/*
  */
+date_default_timezone_set('Asia/Ho_Chi_Minh');
 
 // ─── Subfolder-safe Base Path ────────────────────────────────────────────────
 // Detect the subfolder path dynamically (works for any folder name)
@@ -18,6 +19,9 @@ if (BASE_PATH !== '' && str_starts_with($path, BASE_PATH)) {
 $path = '/' . ltrim($path, '/');
 $path = rtrim($path, '/') ?: '/';
 
+$isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+    || strtolower(trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0])) === 'https';
+
 // ─── Session only where needed (/admin, /api/chat, or admin draft preview) ──
 // Avoids sending Cache-Control: no-store + Set-Cookie on public pages
 if (
@@ -27,6 +31,7 @@ if (
 ) {
     session_set_cookie_params([
         'path'     => BASE_PATH . '/',
+        'secure'   => $isHttps,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -61,6 +66,7 @@ if ($switchingLang) {
     setcookie('lang', $lang, [
         'expires'  => time() + 86400 * 30,
         'path'     => BASE_PATH . '/',
+        'secure'   => $isHttps,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);

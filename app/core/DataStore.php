@@ -484,7 +484,7 @@ class DataStore
     // ── Admin Audit Logs (capped at 500 rows to keep SQLite/eMMC tiny) ───────
     public const MAX_ADMIN_LOGS = 500;
 
-    private static function clientIp(): string
+    public static function clientIp(): string
     {
         $candidates = [
             $_SERVER['HTTP_CF_CONNECTING_IP'] ?? '',

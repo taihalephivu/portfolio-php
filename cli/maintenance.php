@@ -7,6 +7,7 @@ if (PHP_SAPI !== 'cli') {
     http_response_code(403);
     exit('CLI only');
 }
+date_default_timezone_set('Asia/Ho_Chi_Minh');
 
 require_once __DIR__ . '/../app/core/DataStore.php';
 require_once __DIR__ . '/../app/core/TelegramStorage.php';

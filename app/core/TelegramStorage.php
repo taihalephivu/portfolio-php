@@ -603,7 +603,9 @@ class TelegramStorage
 
         if (is_file($binFile)) {
             $mime = is_file($mimeFile) ? trim((string)file_get_contents($mimeFile)) : $file['mime'];
-            @touch($binFile);
+            if (time() - (int)@filemtime($binFile) > 86400) {
+                @touch($binFile);
+            }
             header('Content-Type: ' . ($mime ?: 'image/jpeg'));
             header('Content-Length: ' . filesize($binFile));
             readfile($binFile);

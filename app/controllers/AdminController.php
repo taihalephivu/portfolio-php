@@ -5,23 +5,67 @@ require_once __DIR__ . '/../core/TelegramStorage.php';
 class AdminController extends BaseController
 {
     // ─── Login / Logout ───────────────────────────────────────────────────────
+    private const LOGIN_MAX_ATTEMPTS = 5;
+    private const LOGIN_WINDOW_SEC   = 600; // 10 minutes
+
+    private function loginThrottleFile(string $ip): string
+    {
+        return rtrim(sys_get_temp_dir(), '/\\') . '/hungtech_login_' . sha1($ip) . '.json';
+    }
+
+    private function getLoginFailures(string $ip): array
+    {
+        $file = $this->loginThrottleFile($ip);
+        if (!is_file($file)) return [];
+        $raw = @file_get_contents($file);
+        $arr = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($arr)) return [];
+        $cutoff = time() - self::LOGIN_WINDOW_SEC;
+        return array_values(array_filter(array_map('intval', $arr), fn($ts) => $ts > $cutoff));
+    }
+
+    private function recordLoginFailure(string $ip): void
+    {
+        $fails   = $this->getLoginFailures($ip);
+        $fails[] = time();
+        @file_put_contents($this->loginThrottleFile($ip), json_encode($fails), LOCK_EX);
+    }
+
+    private function clearLoginFailures(string $ip): void
+    {
+        $file = $this->loginThrottleFile($ip);
+        if (is_file($file)) {
+            @unlink($file);
+        }
+    }
+
     public function login(): void
     {
         if (Auth::isLoggedIn()) { $this->redirect('admin'); }
         $error = '';
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $ip    = DataStore::clientIp();
+            $fails = $this->getLoginFailures($ip);
+
             if (!Auth::verifyCsrf()) {
                 $error = $this->lang === 'vi'
                     ? 'Phiên làm việc không hợp lệ, vui lòng thử lại.'
                     : 'Invalid session token, please try again.';
+            } elseif (count($fails) >= self::LOGIN_MAX_ATTEMPTS) {
+                $waitMin = max(1, (int)ceil((min($fails) + self::LOGIN_WINDOW_SEC - time()) / 60));
+                $error = $this->lang === 'vi'
+                    ? "Quá nhiều lần đăng nhập sai. Vui lòng thử lại sau {$waitMin} phút."
+                    : "Too many failed attempts. Please try again in {$waitMin} minute(s).";
             } else {
                 $u = trim($_POST['username'] ?? '');
                 $p = $_POST['password'] ?? '';
                 if (DataStore::verifyAdmin($u, $p)) {
+                    $this->clearLoginFailures($ip);
                     Auth::login($u);
                     DataStore::logAdminAction('auth', 'Đăng nhập', 'Đăng nhập thành công', $u);
                     $this->redirect('admin');
                 } else {
+                    $this->recordLoginFailure($ip);
                     $safeUser = mb_substr($u !== '' ? $u : '(trống)', 0, 40, 'UTF-8');
                     DataStore::logAdminAction('auth', 'Đăng nhập lỗi', 'Sai thông tin: ' . $safeUser, $safeUser);
                     $error = $this->lang === 'vi'
