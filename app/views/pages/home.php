@@ -69,38 +69,15 @@ $so = $profile['social'] ?? [];
 <!-- ═══════════════ ABOUT ═══════════════ -->
 <section id="about">
     <div class="container">
-        <div class="about-grid reveal">
-            <div class="about-text">
-                <div class="section-header">
-                    <h2 class="section-title"><?php echo $t['about_title']; ?></h2>
-                </div>
-                <p><?php echo htmlspecialchars($profile['bio'][$l] ?? ''); ?></p>
-                <p><?php echo $l === 'vi'
-                    ? 'Tôi tin rằng một giao diện đẹp phải đi kèm trải nghiệm người dùng xuất sắc. Luôn học hỏi, cải tiến và đam mê tạo ra sản phẩm chất lượng.'
-                    : 'I believe beautiful design must come with an excellent user experience. Always learning, improving, and passionate about creating quality products.'; ?>
-                </p>
-                <a href="<?php echo $base; ?>/cv" class="btn btn-primary" style="margin-top: 20px;">
-                    <?php echo $t['hero_cv']; ?>
-                </a>
+        <div class="about-text reveal">
+            <div class="section-header">
+                <h2 class="section-title"><?php echo $t['about_title']; ?></h2>
             </div>
-            <div class="about-stats">
-                <div class="stat-card">
-                    <div class="stat-num">2+</div>
-                    <div class="stat-label"><?php echo $l === 'vi' ? 'Năm kinh nghiệm' : 'Years Experience'; ?></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-num">10+</div>
-                    <div class="stat-label"><?php echo $l === 'vi' ? 'Dự án hoàn thành' : 'Projects Done'; ?></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-num">5+</div>
-                    <div class="stat-label"><?php echo $l === 'vi' ? 'Công nghệ thành thạo' : 'Technologies'; ?></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-num">100%</div>
-                    <div class="stat-label"><?php echo $l === 'vi' ? 'Cam kết chất lượng' : 'Quality Commitment'; ?></div>
-                </div>
-            </div>
+            <p><?php echo htmlspecialchars($profile['bio'][$l] ?? ''); ?></p>
+            <p><?php echo $l === 'vi'
+                ? 'Tôi tin rằng một giao diện đẹp phải đi kèm trải nghiệm người dùng xuất sắc. Luôn học hỏi, cải tiến và đam mê tạo ra sản phẩm chất lượng.'
+                : 'I believe beautiful design must come with an excellent user experience. Always learning, improving, and passionate about creating quality products.'; ?>
+            </p>
         </div>
     </div>
 </section>

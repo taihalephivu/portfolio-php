@@ -568,57 +568,19 @@ body.menu-open { overflow: hidden; }
    ============================================================ */
 #about { background: var(--bg-alt); }
 
-.about-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-    gap: 48px;
-    align-items: start;
+.about-text {
+    max-width: 680px;
 }
 
 .about-text .section-header { margin-bottom: 18px; }
 
 .about-text p {
     color: var(--text-2);
-    font-size: 0.96rem;
-    line-height: 1.82;
+    font-size: 0.98rem;
+    line-height: 1.84;
     margin-bottom: 14px;
 }
-
-.about-stats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-}
-
-.stat-card {
-    padding: 18px 20px;
-    text-align: left;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--r-md);
-    transition: border-color 0.16s ease, background 0.16s ease;
-}
-.stat-card:hover {
-    border-color: var(--border-hover);
-    background: var(--surface-2);
-}
-
-.stat-num {
-    font-family: 'Newsreader', Georgia, serif;
-    font-size: 2.15rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
-}
-
-.stat-label {
-    font-size: 0.8rem;
-    color: var(--text-3);
-    font-weight: 500;
-    margin-top: 6px;
-}
+.about-text p:last-child { margin-bottom: 0; }
 
 /* ============================================================
    SKILLS SECTION
@@ -1505,7 +1467,6 @@ body.menu-open { overflow: hidden; }
 @media (max-width: 1024px) {
     .hero-content { gap: 40px; }
     .avatar-img { width: 250px; height: 250px; }
-    .about-grid { gap: 36px; }
 }
 
 /* Touch devices: keep project Demo/Repo buttons visible & tappable */
@@ -1559,7 +1520,6 @@ body.menu-open { overflow: hidden; }
     .hero-actions, .hero-social { justify-content: center; }
     .avatar-img { width: 210px; height: 210px; }
 
-    .about-grid { grid-template-columns: 1fr; }
     .footer-main { flex-direction: column; align-items: flex-start; gap: 16px; }
     .footer-links { align-items: flex-start; }
     .projects-header { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 24px; }
@@ -1632,12 +1592,7 @@ body.menu-open { overflow: hidden; }
     .section-header { margin-bottom: 24px; }
     .section-title { font-size: clamp(1.5rem, 6vw, 1.9rem); }
 
-    .about-grid { gap: 24px; }
     .about-text p { font-size: 0.93rem; line-height: 1.75; margin-bottom: 12px; }
-    .about-stats { grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-card { padding: 14px 14px; }
-    .stat-num { font-size: 1.75rem; }
-    .stat-label { font-size: 0.76rem; }
 
     .skills-grid { grid-template-columns: 1fr; gap: 10px; }
     .skill-card { padding: 14px 16px; }
