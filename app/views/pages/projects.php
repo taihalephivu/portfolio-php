@@ -2,25 +2,13 @@
 $l  = $lang;
 ?>
 
-<!-- ═══════════════ PROJECTS PAGE HERO ═══════════════ -->
-<section class="page-hero">
-    <div class="container">
-        <div class="page-hero-content reveal">
-            <h1 class="page-hero-title"><?php echo $t['projects_all_title']; ?></h1>
-            <p class="page-hero-desc">
-                <?php echo $l === 'vi'
-                    ? 'Tổng hợp tất cả các dự án tôi đã thực hiện – từ web app, dashboard đến các công cụ tiện ích.'
-                    : 'A complete collection of all projects I\'ve built – from web apps and dashboards to utility tools.'; ?>
-            </p>
+<main class="page-main">
+    <div class="container page-container">
+
+        <div class="section-header reveal" style="margin-bottom: 50px; text-align: center;">
+            <h1 class="section-title"><?php echo $t['projects_all_title']; ?></h1>
         </div>
-    </div>
-</section>
 
-<main>
-
-<!-- ═══════════════ ALL PROJECTS ═══════════════ -->
-<section id="all-projects" style="padding-top: 40px;">
-    <div class="container">
         <div class="projects-grid" id="projects-grid">
             <?php foreach ($projects as $proj): ?>
             <div class="card project-card project-item reveal">
@@ -52,14 +40,12 @@ $l  = $lang;
             <?php endforeach; ?>
         </div>
         <?php if (empty($projects)): ?>
-        <p style="text-align:center; color: var(--text-3); padding: 60px 0; font-size: 1rem;">
-            <?php echo $l === 'vi' ? 'Chưa có dự án nào.' : 'No projects yet.'; ?>
-        </p>
+        <div style="text-align:center; padding: 80px 0; color: var(--text-2);">
+            <p><?php echo $l === 'vi' ? 'Chưa có dự án nào.' : 'No projects yet.'; ?></p>
+        </div>
         <?php endif; ?>
         <p id="no-results" class="no-results" style="display:none">
             <?php echo $l === 'vi' ? 'Không tìm thấy dự án phù hợp.' : 'No matching projects found.'; ?>
         </p>
     </div>
-</section>
-
 </main>
