@@ -7,7 +7,7 @@ return [
     'nav_ebook'       => 'Tủ sách',
     'nav_about'       => 'Về tôi',
     'nav_contact'     => 'Liên hệ',
-    'nav_cv'          => 'Resume',
+    'nav_cv'          => 'Hồ sơ',
     // Hero
     'hero_cta'        => 'Liên hệ ngay',
     'hero_cv'         => 'Xem hồ sơ',
@@ -30,7 +30,7 @@ return [
     'back_to_blog'    => 'Về danh sách bài viết',
     'published_on'    => 'Đăng ngày',
     // CV
-    'cv_download'     => 'Tải Resume (PDF)',
+    'cv_download'     => 'Tải hồ sơ (PDF)',
     'cv_work'         => 'Kinh nghiệm làm việc',
     'cv_edu'          => 'Học tập',
     // Contact
