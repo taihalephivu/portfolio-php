@@ -27,6 +27,10 @@
     function syncThemeIcons(theme) {
         if (iconMoon) iconMoon.hidden = theme === 'dark';
         if (iconSun)  iconSun.hidden  = theme !== 'dark';
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+            metaTheme.setAttribute('content', theme === 'dark' ? '#191919' : '#F5F1E8');
+        }
     }
 
     function applyShelfFilter() {
@@ -128,11 +132,19 @@
     });
 
     themeBtn?.addEventListener('click', () => {
-        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        const cur = document.documentElement.getAttribute('data-theme') || 'dark';
         const next = cur === 'light' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem('ebook_theme', next);
+        localStorage.setItem('theme', next);
+        localStorage.removeItem('ebook_theme');
         syncThemeIcons(next);
+    });
+
+    window.addEventListener('storage', e => {
+        if (e.key === 'theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+            document.documentElement.setAttribute('data-theme', e.newValue);
+            syncThemeIcons(e.newValue);
+        }
     });
 
     fontBtn?.addEventListener('click', () => {
@@ -155,6 +167,6 @@
         updateProgress();
     }
 
-    syncThemeIcons(document.documentElement.getAttribute('data-theme') || 'light');
+    syncThemeIcons(document.documentElement.getAttribute('data-theme') || 'dark');
     applyShelfFilter();
 })();

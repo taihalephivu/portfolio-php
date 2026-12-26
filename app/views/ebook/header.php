@@ -10,12 +10,13 @@ $twitterCard = $seoData['twitterCard'] ?? 'summary';
 $readerMode  = !empty($isReader);
 ?>
 <!DOCTYPE html>
-<html lang="vi" data-theme="light" data-font="sans">
+<html lang="vi" data-theme="dark" data-font="sans">
 <head>
     <script>
         (function() {
-            var t = localStorage.getItem('ebook_theme') || 'light';
+            var t = localStorage.getItem('theme') || localStorage.getItem('ebook_theme') || 'dark';
             var f = localStorage.getItem('ebook_font') || 'sans';
+            localStorage.setItem('theme', t);
             document.documentElement.setAttribute('data-theme', t);
             document.documentElement.setAttribute('data-font', f);
         })();
@@ -54,7 +55,7 @@ $readerMode  = !empty($isReader);
     <meta name="twitter:description" content="<?php echo htmlspecialchars($metaDesc); ?>">
     <meta name="twitter:image" content="<?php echo htmlspecialchars($ogImage); ?>">
 
-    <meta name="theme-color" content="#F5F1E8">
+    <meta name="theme-color" content="#191919">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap">

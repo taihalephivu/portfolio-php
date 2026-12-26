@@ -24,6 +24,12 @@ document.addEventListener('DOMContentLoaded', () => {
         applyTheme(current === 'dark' ? 'light' : 'dark');
     });
 
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'theme' && (e.newValue === 'light' || e.newValue === 'dark')) {
+            applyTheme(e.newValue);
+        }
+    });
+
     function applyTheme(theme) {
         html.setAttribute('data-theme', theme);
         localStorage.setItem('theme', theme);
