@@ -1654,12 +1654,12 @@ body.menu-open { overflow: hidden; }
     .footer-socials {
         width: 100%;
         flex-wrap: nowrap;
-        justify-content: space-between;
-        gap: 2px;
+        justify-content: flex-start;
+        gap: 12px;
         margin-left: 0;
     }
     .footer-social-item {
-        padding: 5px 4px;
+        padding: 5px 2px;
         gap: 4px;
         font-size: clamp(0.72rem, 3.3vw, 0.81rem);
         white-space: nowrap;
