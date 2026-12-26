@@ -83,16 +83,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const navbar = document.getElementById('navbar');
     const backToTop = document.getElementById('back-to-top');
     const chatWidget = document.getElementById('chat-widget');
-    const siteFooter = document.querySelector('.site-footer');
 
-    function updateFooterLift() {
-        if (!siteFooter) return;
-        const rect = siteFooter.getBoundingClientRect();
-        const overlap = Math.max(0, Math.ceil(window.innerHeight - rect.top));
-        document.documentElement.style.setProperty('--footer-lift', overlap + 'px');
-    }
-
-    function onScroll() {
+    window.addEventListener('scroll', () => {
         if (navbar) {
             navbar.style.boxShadow = window.scrollY > 16
                 ? '0 2px 12px rgba(0, 0, 0, 0.06)'
@@ -106,13 +98,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 chatWidget.classList.toggle('shifted-up', isScrolled);
             }
         }
-        updateFooterLift();
         highlightNavLink();
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', updateFooterLift, { passive: true });
-    updateFooterLift();
+    }, { passive: true });
 
     // Back to top – smooth scroll
     backToTop?.addEventListener('click', () => {
