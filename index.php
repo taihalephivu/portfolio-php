@@ -92,9 +92,8 @@ if (str_starts_with($path, '/admin') || str_starts_with($path, '/api')) {
     !str_starts_with($path, '/ebook/media/') &&
     !str_starts_with($path, '/ebook/download/')
 ) {
-    header($switchingLang
-        ? 'Cache-Control: no-store'
-        : 'Cache-Control: private, max-age=60');
+    header('Vary: Cookie');
+    header('Cache-Control: private, no-store, must-revalidate');
 }
 
 // ─── Router ──────────────────────────────────────────────────────────────────
