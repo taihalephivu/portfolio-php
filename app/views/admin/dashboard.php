@@ -179,7 +179,7 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
                         </div>
                         <div>
                             <div class="admin-quick-title"><?php echo $isVI ? 'Cập nhật hồ sơ' : 'Edit Profile'; ?></div>
-                            <div class="admin-quick-desc">CV &amp; Profile</div>
+                            <div class="admin-quick-desc">Resume &amp; Profile</div>
                         </div>
                     </a>
                     <a href="<?php echo $base; ?>/admin/chat" class="admin-quick-item">

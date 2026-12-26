@@ -122,7 +122,7 @@ class PortfolioController extends BaseController
         $isVI      = $this->lang === 'vi';
         $name      = trim(($isVI ? ($profile['name'] ?? '') : ($profile['name_en'] ?? '')) ?: 'Hưng');
         $jobTitle  = trim($profile['title'][$this->lang] ?? $profile['title']['vi'] ?? 'Software Engineer');
-        $pageTitle = 'CV – ' . $name;
+        $pageTitle = 'Resume – ' . $name;
         $desc      = $this->trimMetaDescription(
             $isVI
                 ? "CV trực tuyến, kinh nghiệm làm việc, học vấn và kỹ năng chuyên môn của {$name} ({$jobTitle})."

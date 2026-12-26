@@ -7,10 +7,10 @@ return [
     'nav_ebook'       => 'Bookshelf',
     'nav_about'       => 'About',
     'nav_contact'     => 'Contact',
-    'nav_cv'          => 'CV Online',
+    'nav_cv'          => 'Resume',
     // Hero
     'hero_cta'        => 'Contact me',
-    'hero_cv'         => 'View CV',
+    'hero_cv'         => 'View Resume',
     // Sections
     'about_title'     => 'About Me',
     'skills_title'    => 'My Skills',
@@ -30,7 +30,7 @@ return [
     'back_to_blog'    => 'Back to Blog',
     'published_on'    => 'Published on',
     // CV
-    'cv_download'     => '⬇ Download CV (PDF)',
+    'cv_download'     => 'Download Resume (PDF)',
     'cv_work'         => 'Work Experience',
     'cv_edu'          => 'Education',
     // Contact
