@@ -1379,13 +1379,13 @@ body.menu-open { overflow: hidden; }
 .chat-send-btn:hover { opacity: 0.88; }
 
 /* ============================================================
-   COMPACT CONTACT & FOOTER (matches /ebook calm hairline)
+   FOOTER & CONTACT (calm editorial single-rule layout)
    ============================================================ */
 .site-footer {
     background: var(--bg);
     color: var(--text-2);
     border-top: 1px solid var(--border);
-    padding: 28px 0 22px;
+    padding: 36px 0 32px;
     text-align: left;
     scroll-margin-top: 64px;
 }
@@ -1394,113 +1394,67 @@ body.menu-open { overflow: hidden; }
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px 36px;
-    padding-bottom: 18px;
+    gap: 20px 32px;
     flex-wrap: wrap;
 }
 
 .footer-brand {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-}
-
-.footer-brand-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 5px;
 }
 
 .footer-logo {
-    font-size: 1.06rem;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    color: var(--text);
-    line-height: 1;
-}
-
-.footer-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.74rem;
+    font-family: 'Newsreader', Georgia, serif;
+    font-size: 1.28rem;
     font-weight: 500;
-    color: var(--text-3);
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1.15;
+    width: fit-content;
+    transition: opacity 0.15s;
 }
-
-.footer-status-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--status-dot);
-    display: inline-block;
-    flex-shrink: 0;
-}
-
-.footer-contact-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    font-size: 0.84rem;
-}
+.footer-logo:hover { opacity: 0.72; }
 
 .footer-email-link {
-    font-weight: 500;
+    font-size: 0.86rem;
+    font-weight: 400;
     color: var(--text-2);
-    transition: color 0.15s;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-hover);
+    transition: color 0.15s, text-decoration-color 0.15s;
+    width: fit-content;
 }
 .footer-email-link:hover {
     color: var(--text);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    text-decoration-color: var(--text);
 }
-
-.footer-links {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-}
-
-.footer-nav {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
-.footer-nav a {
-    font-size: 0.83rem;
-    font-weight: 500;
-    color: var(--text-2);
-    transition: color 0.15s;
-}
-.footer-nav a:hover { color: var(--text); }
 
 .footer-socials {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 18px;
     flex-wrap: wrap;
 }
 
 .footer-social-item {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 0.79rem;
+    gap: 6px;
+    font-size: 0.84rem;
     font-weight: 500;
-    color: var(--text-3);
-    transition: color 0.15s;
+    color: var(--text-2);
+    padding: 5px 8px;
+    border-radius: var(--r-sm);
+    transition: color 0.15s, background 0.15s;
 }
-.footer-social-item svg { width: 13px; height: 13px; flex-shrink: 0; }
-.footer-social-item:hover { color: var(--text); }
+.footer-social-item svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.75; transition: opacity 0.15s; }
+.footer-social-item:hover { color: var(--text); background: var(--hover); }
+.footer-social-item:hover svg { opacity: 1; }
 
 .footer-bottom {
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
+    margin-top: 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1508,18 +1462,27 @@ body.menu-open { overflow: hidden; }
     flex-wrap: wrap;
 }
 
-.footer-copy { font-size: 0.76rem; color: var(--text-3); }
+.footer-copy { font-size: 0.78rem; color: var(--text-3); }
 
 .footer-bottom-right {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.75rem;
+    gap: 6px;
+    font-size: 0.76rem;
     color: var(--text-3);
 }
-.footer-bottom-right a { color: var(--text-3); font-weight: 600; }
+.footer-bottom-right a {
+    color: var(--text-3);
+    font-weight: 500;
+    padding: 2px 5px;
+    border-radius: var(--r-xs);
+    transition: color 0.15s, background 0.15s;
+}
 .footer-bottom-right a.active,
-.footer-bottom-right a:hover { color: var(--text); }
+.footer-bottom-right a:hover {
+    color: var(--text);
+    background: var(--hover);
+}
 
 /* ============================================================
    ANIMATIONS (Subtle reveal on scroll)
@@ -1707,10 +1670,9 @@ body.menu-open { overflow: hidden; }
 
     .cv-header { margin-bottom: 32px; padding-bottom: 24px; }
 
-    .site-footer { padding: 24px 0 calc(28px + env(safe-area-inset-bottom, 0px)); }
-    .footer-nav { gap: 10px 14px; }
-    .footer-socials { gap: 10px 14px; }
-    .footer-bottom { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 56px; }
+    .site-footer { padding: 28px 0 calc(30px + env(safe-area-inset-bottom, 0px)); }
+    .footer-socials { gap: 6px 8px; margin-left: -8px; }
+    .footer-bottom { flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 18px; padding-right: 52px; }
 
     .back-to-top {
         bottom: calc(16px + env(safe-area-inset-bottom, 0px));
