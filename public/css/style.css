@@ -1448,26 +1448,6 @@ body.menu-open { overflow: hidden; }
 
 .footer-copy { font-size: 0.78rem; color: var(--text-3); }
 
-.footer-bottom-right {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.76rem;
-    color: var(--text-3);
-}
-.footer-bottom-right a {
-    color: var(--text-3);
-    font-weight: 500;
-    padding: 2px 5px;
-    border-radius: var(--r-xs);
-    transition: color 0.15s, background 0.15s;
-}
-.footer-bottom-right a.active,
-.footer-bottom-right a:hover {
-    color: var(--text);
-    background: var(--hover);
-}
-
 /* ============================================================
    ANIMATIONS (Subtle reveal on scroll)
    ============================================================ */
@@ -1680,7 +1660,6 @@ body.menu-open { overflow: hidden; }
         padding-right: 48px;
     }
     .footer-copy { font-size: clamp(0.68rem, 2.9vw, 0.76rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .footer-bottom-right { flex-shrink: 0; gap: 4px; font-size: 0.72rem; white-space: nowrap; }
 
     .back-to-top {
         bottom: calc(16px + env(safe-area-inset-bottom, 0px));
