@@ -69,12 +69,12 @@ $isVI        = $lang === 'vi';
                     </div>
                     <div class="form-grid">
                         <div class="field">
-                            <label>Tiểu sử ngắn (VI)</label>
-                            <textarea name="bio_vi" rows="4"><?php echo htmlspecialchars($profile['bio']['vi'] ?? ''); ?></textarea>
+                            <label>Giới thiệu (VI)</label>
+                            <textarea name="bio_vi" rows="5"><?php echo htmlspecialchars($profile['bio']['vi'] ?? ''); ?></textarea>
                         </div>
                         <div class="field">
-                            <label>Short Bio (EN)</label>
-                            <textarea name="bio_en" rows="4"><?php echo htmlspecialchars($profile['bio']['en'] ?? ''); ?></textarea>
+                            <label>About (EN)</label>
+                            <textarea name="bio_en" rows="5"><?php echo htmlspecialchars($profile['bio']['en'] ?? ''); ?></textarea>
                         </div>
                     </div>
                     <div class="field" style="margin-bottom:0;">
@@ -212,7 +212,7 @@ $isVI        = $lang === 'vi';
         <!-- Sticky Save Bar -->
         <div class="admin-sticky-save">
             <span style="font-size: 0.84rem; color: var(--adm-text-2);">
-                <?php echo $isVI ? 'Mọi thay đổi ở cả 4 tab sẽ được lưu cùng lúc.' : 'Changes across all tabs are saved together.'; ?>
+                <?php echo $isVI ? 'Mọi thay đổi ở cả 3 tab sẽ được lưu cùng lúc.' : 'Changes across all tabs are saved together.'; ?>
             </span>
             <button type="submit" class="admin-btn admin-btn-primary">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>

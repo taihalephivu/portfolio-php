@@ -12,7 +12,6 @@ $so = $profile['social'] ?? [];
                 <?php echo htmlspecialchars($l === 'vi' ? $profile['name'] : $profile['name_en']); ?>
             </h1>
             <p class="hero-title"><?php echo htmlspecialchars($profile['title'][$l] ?? ''); ?></p>
-            <p class="hero-bio"><?php echo htmlspecialchars($profile['bio'][$l] ?? ''); ?></p>
 
             <div class="hero-actions">
                 <a href="#contact" class="btn btn-primary">
@@ -73,11 +72,15 @@ $so = $profile['social'] ?? [];
             <div class="section-header">
                 <h2 class="section-title"><?php echo $t['about_title']; ?></h2>
             </div>
-            <p><?php echo htmlspecialchars($profile['bio'][$l] ?? ''); ?></p>
-            <p><?php echo $l === 'vi'
-                ? 'Tôi tin rằng một giao diện đẹp phải đi kèm trải nghiệm người dùng xuất sắc. Luôn học hỏi, cải tiến và đam mê tạo ra sản phẩm chất lượng.'
-                : 'I believe beautiful design must come with an excellent user experience. Always learning, improving, and passionate about creating quality products.'; ?>
-            </p>
+            <?php
+            $aboutRaw = trim($profile['bio'][$l] ?? '');
+            $aboutParas = $aboutRaw !== '' ? preg_split('/\R{2,}/', $aboutRaw) : [];
+            foreach ($aboutParas as $para):
+                $para = trim($para);
+                if ($para === '') continue;
+            ?>
+            <p><?php echo nl2br(htmlspecialchars($para), false); ?></p>
+            <?php endforeach; ?>
         </div>
     </div>
 </section>
