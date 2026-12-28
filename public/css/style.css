@@ -1377,8 +1377,8 @@ body.menu-open { overflow: hidden; }
 .footer-main {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px 32px;
+    justify-content: flex-start;
+    gap: 20px 48px;
     flex-wrap: wrap;
 }
 
@@ -1441,8 +1441,8 @@ body.menu-open { overflow: hidden; }
     margin-top: 22px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: flex-start;
+    gap: 12px 24px;
     flex-wrap: wrap;
 }
 
@@ -1653,9 +1653,10 @@ body.menu-open { overflow: hidden; }
     .footer-email-link { font-size: clamp(0.79rem, 3.5vw, 0.86rem); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .footer-socials {
         width: 100%;
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         justify-content: flex-start;
-        gap: 12px;
+        gap: 6px clamp(8px, 2.8vw, 12px);
+        padding-right: 48px;
         margin-left: 0;
     }
     .footer-social-item {
@@ -1673,8 +1674,8 @@ body.menu-open { overflow: hidden; }
         flex-direction: row;
         flex-wrap: nowrap;
         align-items: center;
-        justify-content: space-between;
-        gap: 8px;
+        justify-content: flex-start;
+        gap: 14px;
         margin-top: 16px;
         padding-right: 48px;
     }
