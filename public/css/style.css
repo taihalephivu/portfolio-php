@@ -1377,8 +1377,8 @@ body.menu-open { overflow: hidden; }
 .footer-main {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 20px 48px;
+    justify-content: space-between;
+    gap: 20px 32px;
     flex-wrap: wrap;
 }
 
@@ -1441,8 +1441,8 @@ body.menu-open { overflow: hidden; }
     margin-top: 22px;
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 12px 24px;
+    justify-content: space-between;
+    gap: 12px;
     flex-wrap: wrap;
 }
 
