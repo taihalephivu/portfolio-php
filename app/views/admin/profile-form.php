@@ -74,7 +74,7 @@ $isVI        = $lang === 'vi';
                         </div>
                         <div class="field">
                             <label>About (EN)</label>
-                            <textarea name="bio_en" rows="5"><?php echo htmlspecialchars($profile['bio']['en'] ?? ''); ?></textarea>
+                            <textarea name="bio_en" rows="5" placeholder="<?php echo $isVI ? 'Để trống sẽ tự hiển thị theo bản Tiếng Việt' : 'Leave blank to fall back to Vietnamese'; ?>"><?php echo htmlspecialchars($profile['bio']['en'] ?? ''); ?></textarea>
                         </div>
                     </div>
                     <div class="field" style="margin-bottom:0;">

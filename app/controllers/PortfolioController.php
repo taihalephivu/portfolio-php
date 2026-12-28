@@ -12,8 +12,8 @@ class PortfolioController extends BaseController
 
         $isVI     = $this->lang === 'vi';
         $name     = trim(($isVI ? ($profile['name'] ?? '') : ($profile['name_en'] ?? '')) ?: ($profile['name'] ?? 'Hưng'));
-        $jobTitle = trim($profile['title'][$this->lang] ?? $profile['title']['vi'] ?? 'Software Engineer');
-        $bio      = trim($profile['bio'][$this->lang] ?? $profile['bio']['vi'] ?? '');
+        $jobTitle = trim(($profile['title'][$this->lang] ?? '') ?: ($profile['title']['vi'] ?? '') ?: 'Software Engineer');
+        $bio      = trim(($profile['bio'][$this->lang] ?? '') ?: ($profile['bio']['vi'] ?? '') ?: ($profile['bio']['en'] ?? ''));
 
         $fullTitle = "{$name} – {$jobTitle} | hungtech";
         $desc = $this->trimMetaDescription(

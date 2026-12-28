@@ -8,10 +8,14 @@ $so = $profile['social'] ?? [];
     <div class="hero-content container">
         <!-- Text Side -->
         <div class="hero-text">
+            <?php
+            $heroName  = trim(($l === 'vi' ? ($profile['name'] ?? '') : ($profile['name_en'] ?? '')) ?: ($profile['name'] ?? ''));
+            $heroTitle = trim(($profile['title'][$l] ?? '') ?: ($profile['title']['vi'] ?? '') ?: ($profile['title']['en'] ?? ''));
+            ?>
             <h1 class="hero-name">
-                <?php echo htmlspecialchars($l === 'vi' ? $profile['name'] : $profile['name_en']); ?>
+                <?php echo htmlspecialchars($heroName); ?>
             </h1>
-            <p class="hero-title"><?php echo htmlspecialchars($profile['title'][$l] ?? ''); ?></p>
+            <p class="hero-title"><?php echo htmlspecialchars($heroTitle); ?></p>
 
             <div class="hero-actions">
                 <a href="#contact" class="btn btn-primary">
@@ -73,7 +77,7 @@ $so = $profile['social'] ?? [];
                 <h2 class="section-title"><?php echo $t['about_title']; ?></h2>
             </div>
             <?php
-            $aboutRaw = trim($profile['bio'][$l] ?? '');
+            $aboutRaw = trim(($profile['bio'][$l] ?? '') ?: ($profile['bio']['vi'] ?? '') ?: ($profile['bio']['en'] ?? ''));
             $aboutParas = $aboutRaw !== '' ? preg_split('/\R{2,}/', $aboutRaw) : [];
             foreach ($aboutParas as $para):
                 $para = trim($para);
