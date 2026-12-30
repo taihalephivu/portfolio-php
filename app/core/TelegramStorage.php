@@ -2,7 +2,7 @@
 require_once __DIR__ . '/DataStore.php';
 
 /**
- * TelegramStorage – Telegram Bot API blob storage with 18 MB chunking,
+ * TelegramStorage – Telegram Bot API blob storage with 2 MiB chunking,
  * FloodWait retry, local cover LRU cache, sequential streaming download,
  * < 24h orphan chunk cleanup, and atomic SQLite backup to Telegram.
  */
@@ -128,7 +128,9 @@ class TelegramStorage
 
             // Handle 429 FloodWait automatically (up to 3 retries, max 45s wait each)
             $retryAfter = (int)($decoded['parameters']['retry_after'] ?? 0);
-            if ($code === 429 && $retryAfter > 0 && $retryAfter <= 45 && $attempts <= 3) {
+            $worker = PHP_SAPI === 'cli' && class_exists('TelegramQueue', false) && $method === 'sendDocument';
+            if ($worker && $code === 429 && $retryAfter > 0) TelegramQueue::throttle($retryAfter + 1);
+            if ($code === 429 && $retryAfter > 0 && $retryAfter <= ($worker ? 300 : 45) && $attempts <= 3) {
                 sleep($retryAfter + 1);
                 continue;
             }
@@ -313,7 +315,7 @@ class TelegramStorage
     }
 
     /**
-     * Initialize or resume an 18 MB chunked book file upload session.
+     * Initialize or resume a 2 MiB chunked book file upload session.
      */
     public static function initUploadSession(string $filename, string $mime, int $totalSize, string $resumeToken = ''): array
     {
@@ -380,9 +382,9 @@ class TelegramStorage
     }
 
     /**
-     * Upload a single 18 MB chunk to Telegram and record its file_id + message_id.
+     * Upload a single 2 MiB chunk to Telegram and record its file_id + message_id.
      */
-    public static function uploadSessionChunk(string $token, int $chunkIndex, string $tmpPath): array
+    public static function uploadSessionChunk(string $token, int $chunkIndex, string $tmpPath, bool $removeTmp = true): array
     {
         try {
             $cfg = DataStore::getTelegramConfig();
@@ -404,6 +406,7 @@ class TelegramStorage
                 throw new RuntimeException('Phiên tải lên không tồn tại hoặc đã hết hạn.');
             }
 
+            $stmt->closeCursor(); // Release SQLite snapshot before sending.
             $totalChunks = (int)$session['total_chunks'];
             $chunkSize   = (int)$session['chunk_size'];
             $totalSize   = (int)$session['total_size'];
@@ -459,6 +462,7 @@ class TelegramStorage
                 $latestJson = $st2->fetchColumn();
                 if ($latestJson === false) {
                     $pdo->exec('ROLLBACK');
+                    self::bestEffortDeleteTelegramChunks([['chat_id' => $cfg['chat_id'], 'message_id' => $msg['message_id'] ?? 0]]);
                     throw new RuntimeException('Phiên tải lên đã bị hủy.');
                 }
                 $latestChunks = json_decode((string)$latestJson, true) ?: [];
@@ -484,7 +488,7 @@ class TelegramStorage
                 'total_chunks'   => $totalChunks,
             ];
         } finally {
-            if ($tmpPath !== '' && is_file($tmpPath)) {
+            if ($removeTmp && $tmpPath !== '' && is_file($tmpPath)) {
                 @unlink($tmpPath);
             }
         }
@@ -511,6 +515,7 @@ class TelegramStorage
         $totalSize   = (int)$session['total_size'];
         $chunks      = json_decode($session['chunks_json'], true) ?: [];
 
+        $stmt->closeCursor();
         $byIdx = [];
         $sumBytes = 0;
         foreach ($chunks as $c) {
@@ -547,6 +552,7 @@ class TelegramStorage
 
             $del = $pdo->prepare('DELETE FROM tg_upload_sessions WHERE token = ?');
             $del->execute([$token]);
+            if ($del->rowCount() !== 1) throw new RuntimeException('Phiên đã kết thúc.');
             $pdo->commit();
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -566,15 +572,11 @@ class TelegramStorage
     {
         if (!preg_match('/^[a-f0-9]{32}$/', $token)) return;
         $pdo  = DataStore::pdo();
-        $stmt = $pdo->prepare('SELECT chunks_json FROM tg_upload_sessions WHERE token = ? LIMIT 1');
+        $stmt = $pdo->prepare('DELETE FROM tg_upload_sessions WHERE token = ? RETURNING chunks_json');
         $stmt->execute([$token]);
         $json = $stmt->fetchColumn();
-        if ($json !== false) {
-            $chunks = json_decode((string)$json, true) ?: [];
-            self::bestEffortDeleteTelegramChunks($chunks);
-            $del = $pdo->prepare('DELETE FROM tg_upload_sessions WHERE token = ?');
-            $del->execute([$token]);
-        }
+        $stmt->closeCursor();
+        if ($json !== false) self::bestEffortDeleteTelegramChunks(json_decode($json, true) ?: []);
     }
 
     /**

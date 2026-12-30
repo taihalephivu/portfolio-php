@@ -140,6 +140,7 @@
                 const fd = new FormData();
                 fd.append('csrf_token', job.csrf || csrfToken());
                 fd.append('token', job.activeToken);
+                fd.append('queue', '1');
                 fd.append('chunk_index', String(idx));
                 fd.append('chunk', blob, 'chunk_' + idx + '.bin');
                 const res = await xhrPostFormData('/admin/telegram/upload-chunk', fd, job, loaded => {
@@ -306,30 +307,61 @@
 
                 const chunkSize   = init.chunk_size;
                 const totalChunks = init.total_chunks;
-                const doneSet     = new Set((init.uploaded_chunks || []).map(Number));
-
-                for (let i = 0; i < totalChunks; i++) {
+                const accepted = new Set((init.uploaded_chunks || []).map(Number));
+                let received = 0;
+                const sizeOf = i => Math.min(chunkSize, file.size - i * chunkSize);
+                for (const i of accepted) received += sizeOf(i);
+                let confirmed = received;
+                let paused = false;
+                let lastChange = Date.now();
+                const checkCancel = () => {
                     if (job.abortRequested) throw new Error('Đã hủy tải lên.');
-                    const start = i * chunkSize;
-                    const end   = Math.min(file.size, start + chunkSize);
-                    const sliceSize = end - start;
-
-                    if (doneSet.has(i)) {
-                        completedBytes += sliceSize;
-                        updatePct(0, totalChunks > 1 ? `Đang tải file (${i + 1}/${totalChunks})...` : 'Đang tải file sách...');
-                        continue;
+                };
+                const progress = (extra, label) => {
+                    // Distinguish browser delivery from Telegram acknowledgements.
+                    updatePct((received + extra) * 0.25 + confirmed * 0.75, label);
+                };
+                const refresh = async () => {
+                    checkCancel();
+                    const { data } = await postJson('/admin/telegram/upload-status', { token: job.activeToken }, job.csrf);
+                    checkCancel();
+                    for (const i of data.pending) {
+                        if (!accepted.has(i)) { accepted.add(i); received += sizeOf(i); }
                     }
-
-                    const lbl = totalChunks > 1
-                        ? `Đang tải file (${i + 1}/${totalChunks})...`
-                        : 'Đang tải file sách...';
-                    updatePct(0, lbl);
-                    await uploadChunkWithRetry(job, i, file.slice(start, end), loaded => {
-                        updatePct(loaded * 0.45, lbl);
+                    if (data.bytes !== confirmed) lastChange = Date.now();
+                    confirmed = data.bytes;
+                    paused = data.paused;
+                    if (data.count + data.pending.length < accepted.size) {
+                        throw new Error('Có mảnh chưa gửi được. Nhấn Thử lại để gửi tiếp.');
+                    }
+                    if (Date.now() - lastChange > 600000) throw new Error('Telegram chưa phản hồi. Hãy thử lại.');
+                    progress(0, `Telegram: ${data.count}/${totalChunks}${paused ? ' · Đang chờ' : ''}`);
+                };
+                const waitForWorker = async () => {
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    await refresh();
+                };
+                if (init.resumed) await refresh();
+                for (let i = 0; i < totalChunks;) {
+                    checkCancel();
+                    if (accepted.has(i)) { i++; continue; }
+                    while (paused) await waitForWorker();
+                    const start = i * chunkSize;
+                    const size = sizeOf(i);
+                    const label = `Đang tải sách (${i + 1}/${totalChunks})`;
+                    const result = await uploadChunkWithRetry(job, i, file.slice(start, start + size), loaded => {
+                        progress(Math.min(size, loaded), label);
                     });
-                    completedBytes += sliceSize;
-                    updatePct(0, lbl);
+                    paused = result.paused;
+                    if (result.accepted === false) continue;
+                    received += size;
+                    accepted.add(i++);
+                    progress(0, label);
+                    if (i % 6 === 0) await refresh();
                 }
+                await refresh();
+                while (confirmed < file.size) await waitForWorker();
+                checkCancel();
 
                 job.pct = 95;
                 job.stepText = 'Đang hoàn tất...';

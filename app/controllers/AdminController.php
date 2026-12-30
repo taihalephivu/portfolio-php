@@ -1,6 +1,6 @@
 <?php
 // Note: BaseController, DataStore, Auth, and TelegramStorage are required by index.php
-require_once __DIR__ . '/../core/TelegramStorage.php';
+require_once __DIR__ . '/../core/TelegramQueue.php';
 
 class AdminController extends BaseController
 {
@@ -118,6 +118,7 @@ class AdminController extends BaseController
             $path === '/telegram/cleanup'       => $this->telegramCleanup(),
             $path === '/telegram/upload-cover'    => $this->telegramUploadCover(),
             $path === '/telegram/upload-init'     => $this->telegramUploadInit(),
+            $path === '/telegram/upload-status'   => $this->telegramUploadStatus(),
             $path === '/telegram/upload-chunk'    => $this->telegramUploadChunk(),
             $path === '/telegram/upload-complete' => $this->telegramUploadComplete(),
             $path === '/telegram/upload-abort'    => $this->telegramUploadAbort(),
@@ -931,8 +932,23 @@ class AdminController extends BaseController
             $this->json(['ok' => false, 'error' => "Không nhận được mảnh dữ liệu (mã {$code})."], 400);
         }
         try {
-            $res = TelegramStorage::uploadSessionChunk($token, $index, (string)$_FILES['chunk']['tmp_name']);
+            TelegramStorage::releaseSessionLock();
+            $tmp = (string)$_FILES['chunk']['tmp_name'];
+            $res = ($_POST['queue'] ?? '') === '1'
+                ? TelegramQueue::enqueue($token, $index, $tmp)
+                : TelegramStorage::uploadSessionChunk($token, $index, $tmp);
             $this->json(['ok' => true, 'data' => $res]);
+        } catch (Throwable $e) {
+            $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
+        }
+    }
+
+    private function telegramUploadStatus(): void
+    {
+        $body = $this->requireJsonPost();
+        TelegramStorage::releaseSessionLock();
+        try {
+            $this->json(['ok' => true, 'data' => TelegramQueue::status((string)($body['token'] ?? ''))]);
         } catch (Throwable $e) {
             $this->json(['ok' => false, 'error' => $e->getMessage()], 400);
         }
@@ -952,7 +968,10 @@ class AdminController extends BaseController
     private function telegramUploadAbort(): void
     {
         $body = $this->requireJsonPost();
-        TelegramStorage::abortUploadSession((string)($body['token'] ?? ''));
+        TelegramStorage::releaseSessionLock();
+        $token = (string)($body['token'] ?? '');
+        TelegramQueue::cancel($token);
+        TelegramStorage::abortUploadSession($token);
         $this->json(['ok' => true]);
     }
 
