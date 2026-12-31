@@ -159,37 +159,25 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
                         <div class="admin-quick-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                         </div>
-                        <div>
-                            <div class="admin-quick-title"><?php echo $isVI ? 'Viết bài mới' : 'Write Post'; ?></div>
-                            <div class="admin-quick-desc">Markdown</div>
-                        </div>
+                        <div class="admin-quick-title"><?php echo $isVI ? 'Viết bài mới' : 'Write Post'; ?></div>
                     </a>
                     <a href="<?php echo $base; ?>/admin/projects/new" class="admin-quick-item">
                         <div class="admin-quick-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         </div>
-                        <div>
-                            <div class="admin-quick-title"><?php echo $isVI ? 'Thêm dự án' : 'Add Project'; ?></div>
-                            <div class="admin-quick-desc">Portfolio</div>
-                        </div>
+                        <div class="admin-quick-title"><?php echo $isVI ? 'Thêm dự án' : 'Add Project'; ?></div>
                     </a>
                     <a href="<?php echo $base; ?>/admin/profile" class="admin-quick-item">
                         <div class="admin-quick-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         </div>
-                        <div>
-                            <div class="admin-quick-title"><?php echo $isVI ? 'Cập nhật hồ sơ' : 'Edit Profile'; ?></div>
-                            <div class="admin-quick-desc">Resume &amp; Profile</div>
-                        </div>
+                        <div class="admin-quick-title"><?php echo $isVI ? 'Cập nhật hồ sơ' : 'Edit Profile'; ?></div>
                     </a>
                     <a href="<?php echo $base; ?>/admin/chat" class="admin-quick-item">
                         <div class="admin-quick-icon">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         </div>
-                        <div>
-                            <div class="admin-quick-title"><?php echo $isVI ? 'Trả lời Chat' : 'Reply Chat'; ?></div>
-                            <div class="admin-quick-desc"><?php echo count($recentSessions) . ' ' . ($isVI ? 'phiên' : 'chats'); ?></div>
-                        </div>
+                        <div class="admin-quick-title"><?php echo $isVI ? 'Trả lời Chat' : 'Reply Chat'; ?></div>
                     </a>
                 </div>
             </div>
