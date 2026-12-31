@@ -44,3 +44,9 @@ Hệ thống được tối ưu triệt để để chạy bền bỉ 24/7 trên
 - **Nhẹ và phản hồi tức thì:** Không dùng database server riêng (MySQL/Postgres) hay bundler JS cồng kềnh; trang được render sẵn từ máy chủ giúp điểm SEO và tốc độ mở trang cao.
 - **Thân thiện mắt đọc:** Hỗ trợ chuyển đổi Sáng/Tối đồng bộ giữa trang chính, tủ sách và trang quản trị; giữ nguyên tiến độ tải sách chạy ngầm khi thao tác trong admin.
 - **An toàn dữ liệu:** Toàn bộ dữ liệu bài viết, dự án, tủ sách và chỉ mục file được nén và sao lưu định kỳ mỗi ngày lên kênh lưu trữ riêng.
+
+---
+
+## Triển khai & Di chuyển máy chủ
+
+Xem hướng dẫn cấu hình chi tiết (Docker Compose, Nginx, PHP-FPM, cron bảo trì và checklist xác minh) tại **[DEPLOY.md](DEPLOY.md)**.
