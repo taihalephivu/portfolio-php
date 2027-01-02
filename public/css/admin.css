@@ -1849,14 +1849,71 @@ a.admin-btn-danger:hover,
     }
 }
 
-/* ── ToastUI Editor (Notion / Reader theme + popup protection) ─ */
+/* ── ToastUI Editor (Notion / Reader theme + strict containment) ─ */
+.adm-editor-wrap > div {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
 .toastui-editor-defaultUI {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
     border: 1px solid var(--adm-border) !important;
     border-radius: var(--adm-r-md) !important;
     font-family: inherit !important;
-    max-width: 100%;
     color: var(--adm-text);
     background-color: var(--adm-input-bg);
+}
+.toastui-editor-defaultUI .toastui-editor-main {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    position: relative !important;
+    overflow: hidden !important;
+}
+.toastui-editor-defaultUI .toastui-editor-main-container {
+    position: absolute !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+}
+.toastui-editor-defaultUI .toastui-editor-ww-container,
+.toastui-editor-defaultUI .toastui-editor-md-container {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+}
+.toastui-editor-defaultUI .toastui-editor-ww-container > .toastui-editor {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+}
+.toastui-editor-defaultUI .toastui-editor-ww-container .toastui-editor-contents {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+.toastui-editor-defaultUI .toastui-editor-md-container .toastui-editor,
+.toastui-editor-defaultUI .toastui-editor-md-container .toastui-editor-md-preview {
+    height: 100% !important;
+    max-height: 100% !important;
+    min-width: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+    box-sizing: border-box !important;
 }
 .toastui-editor-defaultUI .toastui-editor-defaultUI-toolbar {
     background-color: var(--adm-surface-2) !important;

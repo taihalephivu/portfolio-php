@@ -179,8 +179,6 @@ $curMediaId = (int)($post['image_media_id'] ?? 0);
     </form>
 </div>
 
-<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
-<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/theme/toastui-editor-dark.min.css">
 <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
 <script>
 (function() {
@@ -274,7 +272,9 @@ $curMediaId = (int)($post['image_media_id'] ?? 0);
                 ['link', 'image', 'code']
             ];
         }
-        return new toastui.Editor(cfg);
+        const inst = new toastui.Editor(cfg);
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        return inst;
     }
 
     const editorVi = createEditor('#editor_vi', valVi);

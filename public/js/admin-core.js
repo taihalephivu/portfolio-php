@@ -582,15 +582,17 @@
     function loadExternalStyle(href) {
         const abs = new URL(href, location.origin).href;
         if (loadedStyles.has(abs)) return Promise.resolve();
-        loadedStyles.add(abs);
         return new Promise(resolve => {
             const link = document.createElement('link');
             link.rel = 'stylesheet';
             link.href = abs;
-            const done = () => resolve();
-            const timer = setTimeout(done, 2500);
-            link.onload = () => { clearTimeout(timer); done(); };
-            link.onerror = () => { clearTimeout(timer); done(); };
+            const done = (ok) => {
+                if (ok) loadedStyles.add(abs);
+                resolve();
+            };
+            const timer = setTimeout(() => done(false), 8000);
+            link.onload = () => { clearTimeout(timer); done(true); };
+            link.onerror = () => { clearTimeout(timer); done(false); };
             document.head.appendChild(link);
         });
     }

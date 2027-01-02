@@ -243,8 +243,6 @@ $tones = [
     </form>
 </div>
 
-<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/toastui-editor.min.css" />
-<link rel="stylesheet" href="https://uicdn.toast.com/editor/latest/theme/toastui-editor-dark.min.css">
 <script src="https://uicdn.toast.com/editor/latest/toastui-editor-all.min.js"></script>
 <script>
 (function() {
@@ -272,6 +270,7 @@ $tones = [
         ];
     }
     const editor = new toastui.Editor(editorConfig);
+    requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
 
     function formatBytes(bytes) {
         if (!bytes || bytes <= 0) return '0 B';
