@@ -8,15 +8,33 @@ class Markdown
 {
     public static function toHtml(string $markdown): string
     {
+        return self::render($markdown, false)['html'];
+    }
+
+    /**
+     * Render Markdown to HTML with unique heading IDs and an extracted
+     * Table of Contents (levels 1–3) for major article sections.
+     *
+     * @return array{html: string, toc: array<int, array{id: string, level: int, text: string}>}
+     */
+    public static function toHtmlWithToc(string $markdown): array
+    {
+        return self::render($markdown, true);
+    }
+
+    private static function render(string $markdown, bool $collectToc): array
+    {
         $markdown = str_replace(["\r\n", "\r"], "\n", trim($markdown));
         if ($markdown === '') {
-            return '';
+            return ['html' => '', 'toc' => []];
         }
 
-        $lines = explode("\n", $markdown);
-        $count = count($lines);
-        $html  = [];
-        $i     = 0;
+        $lines   = explode("\n", $markdown);
+        $count   = count($lines);
+        $html    = [];
+        $toc     = [];
+        $usedIds = [];
+        $i       = 0;
 
         while ($i < $count) {
             $line = $lines[$i];
@@ -55,7 +73,21 @@ class Markdown
             // ATX Heading: # .. ######
             if (preg_match('/^(#{1,6})\s+(.+?)\s*#*\s*$/', $line, $m)) {
                 $level = strlen($m[1]);
-                $html[] = "<h{$level}>" . self::parseInline($m[2]) . "</h{$level}>";
+                $rawHeading = $m[2];
+                $idAttr = '';
+                if ($collectToc && $level <= 3) {
+                    $plainText = self::stripInlineMarkdown($rawHeading);
+                    if ($plainText !== '') {
+                        $slug = self::slugifyHeading($plainText, $usedIds);
+                        $idAttr = ' id="' . self::escape($slug) . '"';
+                        $toc[] = [
+                            'id'    => $slug,
+                            'level' => $level,
+                            'text'  => $plainText,
+                        ];
+                    }
+                }
+                $html[] = "<h{$level}{$idAttr}>" . self::parseInline($rawHeading) . "</h{$level}>";
                 $i++;
                 continue;
             }
@@ -113,7 +145,7 @@ class Markdown
                     $quoteLines[] = $qm[1];
                     $i++;
                 }
-                $html[] = '<blockquote>' . self::toHtml(implode("\n", $quoteLines)) . '</blockquote>';
+                $html[] = '<blockquote>' . self::render(implode("\n", $quoteLines), false)['html'] . '</blockquote>';
                 continue;
             }
 
@@ -169,7 +201,50 @@ class Markdown
             }
         }
 
-        return implode("\n", $html);
+        return [
+            'html' => implode("\n", $html),
+            'toc'  => $toc,
+        ];
+    }
+
+    private static function stripInlineMarkdown(string $text): string
+    {
+        $text = preg_replace('/!\[([^\]]*)\]\([^)]+\)/', '$1', $text);
+        $text = preg_replace('/\[([^\]]+)\]\([^)]+\)/', '$1', (string)$text);
+        $text = preg_replace('/`([^`]+)`/', '$1', (string)$text);
+        $text = preg_replace('/(\*\*|__|~~|\*|_)/', '', (string)$text);
+        return trim(preg_replace('/\s+/', ' ', (string)$text));
+    }
+
+    private static function slugifyHeading(string $text, array &$usedIds): string
+    {
+        static $viMap = [
+            'à'=>'a','á'=>'a','ạ'=>'a','ả'=>'a','ã'=>'a','â'=>'a','ầ'=>'a','ấ'=>'a','ậ'=>'a','ẩ'=>'a','ẫ'=>'a','ă'=>'a','ằ'=>'a','ắ'=>'a','ặ'=>'a','ẳ'=>'a','ẵ'=>'a',
+            'è'=>'e','é'=>'e','ẹ'=>'e','ẻ'=>'e','ẽ'=>'e','ê'=>'e','ề'=>'e','ế'=>'e','ệ'=>'e','ể'=>'e','ễ'=>'e',
+            'ì'=>'i','í'=>'i','ị'=>'i','ỉ'=>'i','ĩ'=>'i',
+            'ò'=>'o','ó'=>'o','ọ'=>'o','ỏ'=>'o','õ'=>'o','ô'=>'o','ồ'=>'o','ố'=>'o','ộ'=>'o','ổ'=>'o','ỗ'=>'o','ơ'=>'o','ờ'=>'o','ớ'=>'o','ợ'=>'o','ở'=>'o','ỡ'=>'o',
+            'ù'=>'u','ú'=>'u','ụ'=>'u','ủ'=>'u','ũ'=>'u','ư'=>'u','ừ'=>'u','ứ'=>'u','ự'=>'u','ử'=>'u','ữ'=>'u',
+            'ỳ'=>'y','ý'=>'y','ỵ'=>'y','ỷ'=>'y','ỹ'=>'y',
+            'đ'=>'d',
+        ];
+        $lower = mb_strtolower($text, 'UTF-8');
+        $ascii = strtr($lower, $viMap);
+        $slug  = preg_replace('/[^a-z0-9]+/', '-', $ascii);
+        $slug  = trim((string)$slug, '-');
+        if ($slug === '') {
+            $slug = 'sec';
+        }
+        if (mb_strlen($slug, 'UTF-8') > 64) {
+            $slug = rtrim(substr($slug, 0, 64), '-');
+        }
+        $base = $slug;
+        $n = 2;
+        while (isset($usedIds[$slug])) {
+            $slug = $base . '-' . $n;
+            $n++;
+        }
+        $usedIds[$slug] = true;
+        return $slug;
     }
 
     public static function plainExcerpt(string $markdown, int $maxChars = 160): string

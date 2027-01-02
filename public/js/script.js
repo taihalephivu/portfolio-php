@@ -418,4 +418,47 @@ document.addEventListener('DOMContentLoaded', () => {
         true
     );
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // 8. BLOG POST TABLE OF CONTENTS (scroll-spy + mobile auto-close)
+    // ─────────────────────────────────────────────────────────────────────────
+    const blogContent = document.getElementById('blog-content');
+    const tocLinks = document.querySelectorAll('.post-toc-link[data-toc-id]');
+    if (blogContent && tocLinks.length > 0) {
+        const headings = Array.from(blogContent.querySelectorAll('h1[id], h2[id], h3[id]'));
+        const mobileToc = document.getElementById('post-toc-mobile');
+
+        const setActiveToc = (id) => {
+            tocLinks.forEach(link => {
+                const isActive = link.dataset.tocId === id;
+                link.classList.toggle('active', isActive);
+            });
+        };
+
+        const syncTocOnScroll = () => {
+            if (headings.length === 0) return;
+            const offset = 110;
+            let activeId = headings[0].id;
+            for (const h of headings) {
+                if (h.getBoundingClientRect().top <= offset) {
+                    activeId = h.id;
+                } else {
+                    break;
+                }
+            }
+            setActiveToc(activeId);
+        };
+
+        window.addEventListener('scroll', syncTocOnScroll, { passive: true });
+        syncTocOnScroll();
+
+        tocLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (link.dataset.tocId) setActiveToc(link.dataset.tocId);
+                if (mobileToc && mobileToc.open && mobileToc.contains(link)) {
+                    mobileToc.open = false;
+                }
+            });
+        });
+    }
+
 });

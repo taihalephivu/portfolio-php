@@ -29,6 +29,7 @@ return [
     'read_more'       => 'Read Article',
     'back_to_blog'    => 'Back to Blog',
     'published_on'    => 'Published on',
+    'toc_title'       => 'Contents',
     // CV
     'cv_download'     => 'Download Resume (PDF)',
     'cv_work'         => 'Work Experience',

@@ -66,7 +66,9 @@ class BlogController extends BaseController
             ? $post['content'][$this->lang]
             : ($post['content']['vi'] ?? ''));
 
-        $renderedContent = Markdown::toHtml($rawContent);
+        $parsed          = Markdown::toHtmlWithToc($rawContent);
+        $renderedContent = $parsed['html'];
+        $toc             = $parsed['toc'];
         $desc = $rawSummary !== ''
             ? $this->trimMetaDescription($rawSummary)
             : Markdown::plainExcerpt($rawContent, 160);
@@ -121,7 +123,7 @@ class BlogController extends BaseController
             'jsonLd'               => $blogSchema,
         ];
 
-        $data = compact('profile', 'post', 'renderedContent', 'pageTitle', 'seo');
+        $data = compact('profile', 'post', 'renderedContent', 'toc', 'pageTitle', 'seo');
         $this->render('layout/header',   $data);
         $this->render('pages/blog-post', $data);
         $this->render('layout/footer',   $data);

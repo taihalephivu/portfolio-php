@@ -29,6 +29,7 @@ return [
     'read_more'       => 'Đọc bài viết',
     'back_to_blog'    => 'Về danh sách bài viết',
     'published_on'    => 'Đăng ngày',
+    'toc_title'       => 'Mục lục',
     // CV
     'cv_download'     => 'Tải hồ sơ (PDF)',
     'cv_work'         => 'Kinh nghiệm làm việc',
