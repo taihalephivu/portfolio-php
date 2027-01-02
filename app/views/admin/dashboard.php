@@ -125,7 +125,6 @@ uasort($recentSessions, fn($a, $b) => strcmp($b['last_time'], $a['last_time']));
                         <tr>
                             <td>
                                 <div class="admin-cell-title"><?php echo htmlspecialchars($p['title'][$lang] ?? $p['title']['vi'] ?? ''); ?></div>
-                                <div class="admin-cell-sub">/blog/<?php echo htmlspecialchars($p['slug'] ?? ''); ?></div>
                             </td>
                             <td style="color: var(--adm-text-3); white-space:nowrap;"><?php echo htmlspecialchars($p['date'] ?? ''); ?></td>
                             <td>
